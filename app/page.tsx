@@ -851,23 +851,25 @@ export default function Home() {
         {/* CAMERA */}
 
         {stage === "camera" && (
-         <CameraBooth
-  videoRef={videoRef}
-  photoCount={photoCount}
-  photos={photos}
-  countdown={countdown}
-  flash={flash}
-  prompt={
-    prompts[photos.length] ?? prompts[3]
-  }
-  error={error}
-  sound={sound}
-  setSound={setSound}
-  filteredClass={filteredClass}
-  photosTaken={photos.length}
-  
-  onSnap={captureFour}
-/>
+          <CameraBooth
+            videoRef={videoRef}
+            photoCount={photoCount}
+            photos={photos}
+            countdown={countdown}
+            flash={flash}
+            prompt={
+              prompts[photos.length] ?? prompts[3]
+            }
+            error={error}
+            sound={sound}
+            setSound={setSound}
+            filteredClass={filteredClass}
+            photosTaken={photos.length}
+            onSnap={captureFour}
+            filter={filter}
+            filters={filters}
+            setFilter={setFilter}
+          />
         )}
 
         {/* DEVELOPING */}

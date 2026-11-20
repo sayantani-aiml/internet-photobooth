@@ -7002,6 +7002,171 @@ body {
   color: #e274ac;
 }
 
+/* =========================================================
+   CAMERA FILTER CARDS & LIVE PREVIEWS
+   ========================================================= */
+
+.camera-filter-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  margin-bottom: 6px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.camera-filter-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 74px;
+  border: 1px solid rgba(100, 112, 160, 0.22);
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #55608f;
+  border-radius: 14px;
+  padding: 6px;
+  cursor: pointer;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    background 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.camera-filter-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(234, 114, 173, 0.6);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.camera-filter-card.selected {
+  border-color: #ea72ad;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 0 0 2px rgba(234, 114, 173, 0.18),
+    0 8px 20px rgba(234, 114, 173, 0.15);
+}
+
+.camera-filter-card:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.camera-filter-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  margin-bottom: 5px;
+  background: #241d1a;
+}
+
+.camera-filter-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.camera-filter-preview.filter-classic .camera-filter-video,
+.camera-filter-video.filter-classic {
+  filter: grayscale(1) contrast(1.08);
+}
+
+.camera-filter-preview.filter-cherry .camera-filter-video,
+.camera-filter-video.filter-cherry {
+  filter: sepia(.18) saturate(1.35) hue-rotate(-10deg);
+}
+
+.camera-filter-preview.filter-vintage .camera-filter-video,
+.camera-filter-video.filter-vintage {
+  filter: sepia(.38) contrast(.92) saturate(.82);
+}
+
+.camera-filter-preview.filter-dream .camera-filter-video,
+.camera-filter-video.filter-dream {
+  filter: saturate(1.1) hue-rotate(12deg) brightness(1.05);
+}
+
+.filter-preview-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.20),
+    transparent 38%,
+    rgba(255, 255, 255, 0.04)
+  );
+  z-index: 2;
+}
+
+.camera-filter-preview.filter-classic .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.14), transparent 40%);
+}
+
+.camera-filter-preview.filter-cherry .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(255, 90, 120, 0.25), transparent 60%);
+}
+
+.camera-filter-preview.filter-vintage .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(255, 190, 100, 0.22), transparent 60%);
+}
+
+.camera-filter-preview.filter-dream .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(210, 150, 255, 0.24), transparent 60%);
+}
+
+.camera-filter-preview .filter-preview-spark {
+  position: absolute;
+  right: 5px;
+  top: 3px;
+  z-index: 3;
+  color: white;
+  font-size: 10px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+.camera-filter-name {
+  display: block;
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: #6470a3;
+  transition: color 0.2s ease;
+}
+
+.camera-filter-card.selected .camera-filter-name {
+  color: #ea72ad;
+  font-weight: 700;
+}
+
+.camera-filter-check {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ea72ad;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(234, 114, 173, 0.4);
+  z-index: 4;
+}
+
 .progress-dots {
   display: flex;
 

@@ -5,6 +5,7 @@ import {
   RefObject,
   SetStateAction,
   useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -12,6 +13,7 @@ import { motion } from "framer-motion";
 
 import {
   Camera,
+  Check,
   Volume2,
   VolumeX,
   RotateCcw,
@@ -19,6 +21,14 @@ import {
   Minus,
   Plus,
 } from "lucide-react";
+
+import type { Filter } from "../lib/filters";
+
+type FilterOption = {
+  id: Filter;
+  label: string;
+  className: string;
+};
 
 type CameraBoothProps = {
   videoRef: RefObject<HTMLVideoElement | null>;
@@ -34,12 +44,85 @@ type CameraBoothProps = {
 
   filteredClass: string;
   photosTaken: number;
-
-  // ADD THIS
   photos: string[];
 
   onSnap: () => void;
+
+  filter: Filter;
+  filters: FilterOption[];
+  setFilter: (filter: Filter) => void;
 };
+
+/* =========================================================
+   LIVE FILTER THUMBNAIL
+   ========================================================= */
+
+function LiveFilterPreview({
+  sourceVideoRef,
+  filterClass,
+  videoReady,
+}: {
+  sourceVideoRef: RefObject<HTMLVideoElement | null>;
+  filterClass: string;
+  videoReady?: boolean;
+}) {
+  const previewRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const source = sourceVideoRef.current;
+    const preview = previewRef.current;
+
+    if (!source || !preview) {
+      return;
+    }
+
+    const attachStream = async () => {
+      const stream = source.srcObject;
+
+      if (!(stream instanceof MediaStream)) {
+        return;
+      }
+
+      if (preview.srcObject !== stream) {
+        preview.srcObject = stream;
+      }
+
+      try {
+        await preview.play();
+      } catch {
+        // Browser may block autoplay until camera is active.
+      }
+    };
+
+    void attachStream();
+
+    source.addEventListener("loadedmetadata", attachStream);
+    source.addEventListener("play", attachStream);
+
+    return () => {
+      source.removeEventListener("loadedmetadata", attachStream);
+      source.removeEventListener("play", attachStream);
+      preview.pause();
+      preview.srcObject = null;
+    };
+  }, [sourceVideoRef, videoReady]);
+
+  return (
+    <span className={`camera-filter-preview ${filterClass}`}>
+      <video
+        ref={previewRef}
+        className={`camera-filter-video ${filterClass}`}
+        playsInline
+        muted
+      />
+
+      <span className="filter-preview-shine" />
+
+      <span className="filter-preview-spark">✦</span>
+    </span>
+  );
+}
+
 export default function CameraBooth({
   videoRef,
   photoCount,
@@ -51,11 +134,11 @@ export default function CameraBooth({
   setSound,
   filteredClass,
   photosTaken,
-
-  // ADD THIS
   photos,
-
   onSnap,
+  filter,
+  filters,
+  setFilter,
 }: CameraBoothProps)  {
   const [zoom, setZoom] = useState(1);
   const [flipped, setFlipped] = useState(false);
@@ -195,32 +278,7 @@ export default function CameraBooth({
             {Array.from(
               { length: photoCount },
               (_, index) => {
-              const image = photos?.[index];
-              {Array.from({ length: photoCount }, (_, index) => {
-  const image = photos?.[index];
-
-  return (
-    <motion.div
-      key={index}
-      className={`photo-preview ${
-        index === photosTaken ? "active" : ""
-      }`}
-    >
-      {image ? (
-        <img
-          src={image}
-          alt={`Memory ${index + 1}`}
-        />
-      ) : (
-        <div className="empty-preview">
-          <span>
-            {String(index + 1).padStart(2, "0")}
-          </span>
-        </div>
-      )}
-    </motion.div>
-  );
-})}
+                const image = photos?.[index];
 
                 return (
                   <motion.div
@@ -288,7 +346,7 @@ export default function CameraBooth({
 
             <video
               ref={videoRef}
-              className={`camera-video ${
+              className={`camera-video ${filteredClass} ${
                 flipped
                   ? "camera-flipped"
                   : ""
@@ -509,6 +567,43 @@ export default function CameraBooth({
             <span>✦</span>
             choose your mood
             <span>✦</span>
+          </div>
+
+          {/* Filter selection cards */}
+
+          <div className="camera-filter-list">
+            {filters.map((item) => {
+              const active = filter === item.id;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`camera-filter-card ${
+                    active ? "selected" : ""
+                  }`}
+                  onClick={() => setFilter(item.id)}
+                  disabled={countdown !== null}
+                  aria-label={`Use ${item.label} filter`}
+                >
+                  <LiveFilterPreview
+                    sourceVideoRef={videoRef}
+                    filterClass={item.className}
+                    videoReady={videoReady}
+                  />
+
+                  <span className="camera-filter-name">
+                    {item.label}
+                  </span>
+
+                  {active && (
+                    <span className="camera-filter-check">
+                      <Check size={10} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           {/* Progress */}
