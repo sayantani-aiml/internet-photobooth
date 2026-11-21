@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
 type StripStyle =
@@ -17,10 +18,21 @@ type StripLayout =
 type Decoration =
   | "none"
   | "hearts"
+  | "doubleHeart"
   | "stars"
-  | "doodles"
+  | "glitter"
   | "ribbon"
-  | "flowers";
+  | "bow"
+  | "flowers"
+  | "daisy"
+  | "tulip"
+  | "cherries"
+  | "strawberry"
+  | "butterfly"
+  | "moon"
+  | "doodles"
+  | "camera"
+  | "clover";
 
 type StripFont =
   | "classic"
@@ -29,10 +41,22 @@ type StripFont =
 
 type StickerType =
   | "hearts"
+  | "doubleHeart"
   | "stars"
-  | "doodles"
+  | "glitter"
   | "ribbon"
-  | "flowers";
+  | "bow"
+  | "flowers"
+  | "daisy"
+  | "tulip"
+  | "cherries"
+  | "strawberry"
+  | "butterfly"
+  | "moon"
+  | "doodles"
+  | "camera"
+  | "clover"
+  | "custom";
 
 type StripCustomizerProps = {
   stripStyle: StripStyle;
@@ -93,6 +117,16 @@ type StripCustomizerProps = {
   onAddDecoration: (
     type: StickerType
   ) => void;
+
+  onAddCustomSticker?: (
+    imageUrl: string
+  ) => void;
+
+  autoRemoveBg?: boolean;
+
+  setAutoRemoveBg?: Dispatch<
+    SetStateAction<boolean>
+  >;
 };
 
 
@@ -153,14 +187,19 @@ const decorations: {
     symbol: "♡",
   },
   {
+    id: "doubleHeart",
+    label: "Double Heart",
+    symbol: "💕",
+  },
+  {
     id: "stars",
     label: "Stars",
     symbol: "✦",
   },
   {
-    id: "doodles",
-    label: "Doodles",
-    symbol: "☁",
+    id: "glitter",
+    label: "Glitter",
+    symbol: "✧",
   },
   {
     id: "ribbon",
@@ -168,9 +207,59 @@ const decorations: {
     symbol: "🎀",
   },
   {
+    id: "bow",
+    label: "Bow",
+    symbol: "୨୧",
+  },
+  {
     id: "flowers",
     label: "Flowers",
     symbol: "✿",
+  },
+  {
+    id: "daisy",
+    label: "Daisy",
+    symbol: "🌼",
+  },
+  {
+    id: "tulip",
+    label: "Tulip",
+    symbol: "🌷",
+  },
+  {
+    id: "cherries",
+    label: "Cherries",
+    symbol: "🍒",
+  },
+  {
+    id: "strawberry",
+    label: "Strawberry",
+    symbol: "🍓",
+  },
+  {
+    id: "butterfly",
+    label: "Butterfly",
+    symbol: "🦋",
+  },
+  {
+    id: "moon",
+    label: "Moon",
+    symbol: "🌙",
+  },
+  {
+    id: "doodles",
+    label: "Cloud",
+    symbol: "☁",
+  },
+  {
+    id: "camera",
+    label: "Camera",
+    symbol: "📷",
+  },
+  {
+    id: "clover",
+    label: "Clover",
+    symbol: "🍀",
   },
 ];
 
@@ -210,7 +299,30 @@ export default function StripCustomizer({
 
   onDecorationSizeChange,
   onAddDecoration,
+  onAddCustomSticker,
+  autoRemoveBg = true,
+  setAutoRemoveBg,
 }: StripCustomizerProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (file && onAddCustomSticker) {
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        const result = loadEvent.target?.result;
+        if (typeof result === "string") {
+          onAddCustomSticker(result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+    if (event.target) {
+      event.target.value = "";
+    }
+  };
 
   return (
     <div className="strip-customizer">
@@ -444,6 +556,47 @@ export default function StripCustomizer({
           Click to add • drag stickers
           on the strip
         </p>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/png,image/webp,image/gif,image/jpeg"
+          style={{ display: "none" }}
+          onChange={handleFileChange}
+        />
+
+        <div className="custom-sticker-upload-row">
+          <button
+            type="button"
+            className="upload-sticker-button"
+            onClick={() =>
+              fileInputRef.current?.click()
+            }
+          >
+            <span>+</span> Upload PNG Sticker
+          </button>
+
+          {setAutoRemoveBg && (
+            <label className="toggle-option auto-remove-toggle">
+              <input
+                type="checkbox"
+                checked={autoRemoveBg}
+                onChange={(e) =>
+                  setAutoRemoveBg(
+                    e.target.checked
+                  )
+                }
+              />
+              <span>
+                Auto-remove sticker background
+              </span>
+            </label>
+          )}
+
+          <p className="paste-tip">
+            Tip: Copy any transparent PNG &amp; press <strong>Ctrl+V</strong> to paste!
+          </p>
+        </div>
 
       </div>
 

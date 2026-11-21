@@ -1,8 +1,9 @@
 "use client";
 import { toJpeg } from "html-to-image";
 import { motion } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getFilterStyle } from "../lib/filters";
+import { removeStickerBg } from "../lib/removeStickerBg";
 import StripCustomizer from "./StripCustomizer";
 import StickerEditor from "./StickerEditor";
 
@@ -39,10 +40,21 @@ type StripLayout =
 type Decoration =
   | "none"
   | "hearts"
+  | "doubleHeart"
   | "stars"
-  | "doodles"
+  | "glitter"
   | "ribbon"
-  | "flowers";
+  | "bow"
+  | "flowers"
+  | "daisy"
+  | "tulip"
+  | "cherries"
+  | "strawberry"
+  | "butterfly"
+  | "moon"
+  | "doodles"
+  | "camera"
+  | "clover";
 
 type StripFont =
   | "classic"
@@ -61,15 +73,28 @@ type FilterOption = {
 
 type StickerType =
   | "hearts"
+  | "doubleHeart"
   | "stars"
-  | "doodles"
+  | "glitter"
   | "ribbon"
-  | "flowers";
+  | "bow"
+  | "flowers"
+  | "daisy"
+  | "tulip"
+  | "cherries"
+  | "strawberry"
+  | "butterfly"
+  | "moon"
+  | "doodles"
+  | "camera"
+  | "clover"
+  | "custom";
 
 type Sticker = {
   id: number;
   type: StickerType;
   symbol: string;
+  imageUrl?: string;
   x: number;
   y: number;
   size: number;
@@ -164,10 +189,22 @@ const stickerSymbols: Record<
   string
 > = {
   hearts: "♡",
+  doubleHeart: "💕",
   stars: "✦",
-  doodles: "☁",
+  glitter: "✧",
   ribbon: "🎀",
+  bow: "୨୧",
   flowers: "✿",
+  daisy: "🌼",
+  tulip: "🌷",
+  cherries: "🍒",
+  strawberry: "🍓",
+  butterfly: "🦋",
+  moon: "🌙",
+  doodles: "☁",
+  camera: "📷",
+  clover: "🍀",
+  custom: "🖼",
 };
 
 /* --------------------------------
@@ -232,6 +269,12 @@ export default function PhotoStrip({
   const [nextStickerId, setNextStickerId] =
     useState(1);
 
+  const [autoRemoveBg, setAutoRemoveBg] =
+    useState(true);
+
+  const [isExporting, setIsExporting] =
+    useState(false);
+
   /* --------------------------------
      ADD STICKER
   -------------------------------- */
@@ -274,6 +317,92 @@ export default function PhotoStrip({
   };
 
   /* --------------------------------
+     ADD CUSTOM IMAGE STICKER
+  -------------------------------- */
+
+  const addCustomSticker = async (
+    rawImageUrl: string
+  ) => {
+    let finalImageUrl = rawImageUrl;
+
+    if (autoRemoveBg) {
+      try {
+        finalImageUrl = await removeStickerBg(rawImageUrl);
+      } catch (error) {
+        console.warn("Auto-remove background failed, using original:", error);
+      }
+    }
+
+    const newSticker: Sticker = {
+      id: nextStickerId,
+      type: "custom",
+      symbol: "🖼",
+      imageUrl: finalImageUrl,
+      x: 50,
+      y: 50,
+      size: 48,
+    };
+
+    setStickers((current) => [
+      ...current,
+      newSticker,
+    ]);
+
+    setSelectedStickerId(
+      newSticker.id
+    );
+
+    setNextStickerId(
+      (current) => current + 1
+    );
+  };
+
+  /* --------------------------------
+     CLIPBOARD PASTE LISTENER
+  -------------------------------- */
+
+  useEffect(() => {
+    const handlePaste = (event: ClipboardEvent) => {
+      const activeEl = document.activeElement;
+      const tagName = activeEl?.tagName.toUpperCase();
+      if (
+        tagName === "INPUT" ||
+        tagName === "TEXTAREA" ||
+        (activeEl as HTMLElement)?.isContentEditable
+      ) {
+        return;
+      }
+
+      const items = event.clipboardData?.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (file) {
+            event.preventDefault();
+            const reader = new FileReader();
+            reader.onload = (loadEvent) => {
+              const result = loadEvent.target?.result;
+              if (typeof result === "string") {
+                addCustomSticker(result);
+              }
+            };
+            reader.readAsDataURL(file);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener("paste", handlePaste);
+    return () => {
+      window.removeEventListener("paste", handlePaste);
+    };
+  }, [nextStickerId, autoRemoveBg]);
+
+  /* --------------------------------
      SELECT STICKER
   -------------------------------- */
 
@@ -287,10 +416,14 @@ export default function PhotoStrip({
      DELETE STICKER
   -------------------------------- */
 
-  const deleteSticker = () => {
+  const deleteSticker = (
+    idToDelete?: number
+  ) => {
+    const targetId =
+      idToDelete ?? selectedStickerId;
 
     if (
-      selectedStickerId === null
+      targetId === null
     ) {
       return;
     }
@@ -299,31 +432,28 @@ export default function PhotoStrip({
       current.filter(
         (sticker) =>
           sticker.id !==
-          selectedStickerId
+          targetId
       )
     );
 
-    setSelectedStickerId(null);
+    if (
+      selectedStickerId === targetId
+    ) {
+      setSelectedStickerId(null);
+    }
   };
 
   /* --------------------------------
      UPDATE STICKER SIZE
   -------------------------------- */
 
-  const updateStickerSize = (
+  const updateStickerSizeById = (
+    id: number,
     size: number
   ) => {
-
-    if (
-      selectedStickerId === null
-    ) {
-      return;
-    }
-
     setStickers((current) =>
       current.map((sticker) =>
-        sticker.id ===
-        selectedStickerId
+        sticker.id === id
           ? {
               ...sticker,
               size,
@@ -331,6 +461,17 @@ export default function PhotoStrip({
           : sticker
       )
     );
+  };
+
+  const updateStickerSize = (
+    size: number
+  ) => {
+    if (
+      selectedStickerId === null
+    ) {
+      return;
+    }
+    updateStickerSizeById(selectedStickerId, size);
   };
   
 
@@ -373,9 +514,15 @@ export default function PhotoStrip({
     selectedSticker?.size ?? 30;
 
    const downloadCurrentStrip = async () => {
-    if (!stripRef.current) return;
+    if (!stripRef.current || isExporting) return;
 
     try {
+      setIsExporting(true);
+      const prevSelected = selectedStickerId;
+      setSelectedStickerId(null);
+
+      // Wait a tick for React to re-render without selection controls
+      await new Promise((resolve) => setTimeout(resolve, 60));
       await document.fonts.ready;
 
       const dataUrl = await toJpeg(
@@ -386,6 +533,17 @@ export default function PhotoStrip({
           cacheBust: true,
           backgroundColor:
             customColor || "#f5eee1",
+          filter: (domNode: HTMLElement) => {
+            if (
+              domNode.classList &&
+              (domNode.classList.contains("sticker-delete-button") ||
+               domNode.classList.contains("sticker-resize-handle") ||
+               domNode.getAttribute?.("data-export-ignore") === "true")
+            ) {
+              return false;
+            }
+            return true;
+          },
         }
       );
 
@@ -401,11 +559,17 @@ export default function PhotoStrip({
 
       link.href = dataUrl;
       link.click();
+
+      if (prevSelected !== null) {
+        setSelectedStickerId(prevSelected);
+      }
     } catch (error) {
       console.error(
         "Failed to download strip:",
         error
       );
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -448,7 +612,7 @@ export default function PhotoStrip({
 
       <motion.div
         ref={stripRef}
-        className={`photo-strip strip-style-${stripStyle} layout-${layout}`}
+        className={`photo-strip strip-style-${stripStyle} layout-${layout} font-${font}`}
 
         style={{
           backgroundColor:
@@ -540,63 +704,154 @@ export default function PhotoStrip({
         </div>
 
       <StickerEditor
-  stickers={stickers}
-  selectedStickerId={selectedStickerId}
-  stripRef={stripRef}
-  onSelect={selectSticker}
-  onMove={updateStickerPosition}
-  onDelete={deleteSticker}
-/>
+        stickers={stickers}
+        selectedStickerId={selectedStickerId}
+        stripRef={stripRef}
+        onSelect={selectSticker}
+        onMove={updateStickerPosition}
+        onResize={updateStickerSizeById}
+        onDelete={deleteSticker}
+        isExporting={isExporting}
+      />
       </motion.div>
-            {/* FILTERS */}
+            {/* LEFT COLUMN: FILTERS, MEMORY, ACTIONS */}
 
-      <div className="filter-panel">
+      <div className="result-left-column">
 
-        <p className="section-label">
-          CHOOSE YOUR FILTER
-        </p>
+        {/* FILTERS */}
 
-        <div className="filter-row">
+        <div className="filter-panel">
 
-          {filters.map((f) => (
+          <p className="section-label">
+            CHOOSE YOUR FILTER
+          </p>
 
-            <button
-              key={f.id}
+          <div className="filter-row">
 
-              className={`filter-choice ${
-                filter === f.id
-                  ? "selected"
-                  : ""
-              }`}
+            {filters.map((f) => (
 
-              onClick={() =>
-                setFilter(f.id)
-              }
-            >
+              <button
+                key={f.id}
 
-              <span
-                className={`filter-thumb ${f.className}`}
+                className={`filter-choice ${
+                  filter === f.id
+                    ? "selected"
+                    : ""
+                }`}
+
+                onClick={() =>
+                  setFilter(f.id)
+                }
               >
 
-                <img
-                  src={photos[0]}
-                  alt=""
-                />
+                <span
+                  className={`filter-thumb ${f.className}`}
+                >
 
-              </span>
+                  <img
+                    src={photos[0]}
+                    alt=""
+                  />
 
-              <span>
-                {f.label}
-              </span>
+                </span>
 
-            </button>
+                <span>
+                  {f.label}
+                </span>
 
-          ))}
+              </button>
+
+            ))}
+
+          </div>
+
+        </div>
+
+
+        {/* MEMORY NAME */}
+
+        <div className="memory-panel">
+
+          <p className="section-label">
+            NAME YOUR MEMORY
+          </p>
+
+          <div className="memory-input-wrap">
+
+            <input
+              value={
+                memory
+              }
+
+              onChange={(e) =>
+                setMemory(
+                  e.target.value
+                )
+              }
+
+              maxLength={32}
+
+              placeholder="late night chaos"
+            />
+
+            <Heart size={17} />
+
+          </div>
+
+          {showDate && (
+
+            <p className="date">
+
+              {new Intl.DateTimeFormat(
+                "en-US",
+                {
+                  month:
+                    "long",
+
+                  day:
+                    "numeric",
+
+                  year:
+                    "numeric",
+                }
+              ).format(
+                new Date()
+              )}
+
+            </p>
+
+          )}
+
+        </div>
+
+
+        {/* ACTIONS */}
+
+        <div className="actions">
+
+          <button
+            className="primary-button"
+            onClick={downloadCurrentStrip}
+          >
+            <Download size={18} />
+            DOWNLOAD STRIP
+          </button>
+
+          <button
+            className="secondary-button"
+            onClick={
+              onReset
+            }
+          >
+            <RotateCcw
+              size={17}
+            />
+            TAKE ANOTHER
+          </button>
 
         </div>
 
       </div>
-
 
       {/* CUSTOMIZER */}
 
@@ -638,11 +893,9 @@ export default function PhotoStrip({
           customColor
         }
 
-
         decorationSize={
           decorationSize
         }
-
 
         setStripStyle={
           setStripStyle
@@ -680,220 +933,27 @@ export default function PhotoStrip({
           setCustomColor
         }
 
-
         onDecorationSizeChange={
-  updateStickerSize
-}
+          updateStickerSize
+        }
 
-onAddDecoration={
-  addSticker
-}
+        onAddDecoration={
+          addSticker
+        }
+
+        onAddCustomSticker={
+          addCustomSticker
+        }
+
+        autoRemoveBg={
+          autoRemoveBg
+        }
+
+        setAutoRemoveBg={
+          setAutoRemoveBg
+        }
 
       />
-
-
-      {/* STICKER CONTROLS */}
-
-      <div className="sticker-controls">
-
-        <div className="sticker-control-header">
-
-          <span className="section-label">
-            STICKER
-          </span>
-
-          {selectedSticker ? (
-            <span className="selected-sticker-label">
-              {selectedSticker.symbol}
-            </span>
-          ) : (
-            <span className="selected-sticker-label">
-              Select one
-            </span>
-          )}
-
-        </div>
-
-
-        {/* ADD STICKERS */}
-
-        <div className="sticker-add-row">
-
-          <button
-            type="button"
-            className="sticker-add-button"
-            onClick={() =>
-              addSticker("hearts")
-            }
-            title="Add heart"
-          >
-            ♡
-          </button>
-
-
-          <button
-            type="button"
-            className="sticker-add-button"
-            onClick={() =>
-              addSticker("stars")
-            }
-            title="Add star"
-          >
-            ✦
-          </button>
-
-
-          <button
-            type="button"
-            className="sticker-add-button"
-            onClick={() =>
-              addSticker("doodles")
-            }
-            title="Add doodle"
-          >
-            ☁
-          </button>
-
-
-          <button
-            type="button"
-            className="sticker-add-button"
-            onClick={() =>
-              addSticker("ribbon")
-            }
-            title="Add ribbon"
-          >
-            🎀
-          </button>
-
-
-          <button
-            type="button"
-            className="sticker-add-button"
-            onClick={() =>
-              addSticker("flowers")
-            }
-            title="Add flower"
-          >
-            ✿
-          </button>
-
-        </div>
-
-
-        {/* DELETE SELECTED */}
-
-        {selectedSticker && (
-
-          <button
-            type="button"
-            className="delete-sticker-button"
-            onClick={
-              deleteSticker
-            }
-          >
-
-           
-        
-
-          </button>
-
-        )}
-
-      </div>
-
-
-      {/* MEMORY NAME */}
-
-      <div className="memory-panel">
-
-        <p className="section-label">
-          NAME YOUR MEMORY
-        </p>
-
-
-        <div className="memory-input-wrap">
-
-          <input
-            value={
-              memory
-            }
-
-            onChange={(e) =>
-              setMemory(
-                e.target.value
-              )
-            }
-
-            maxLength={32}
-
-            placeholder="late night chaos"
-          />
-
-
-          <Heart size={17} />
-
-        </div>
-
-
-        {showDate && (
-
-          <p className="date">
-
-            {new Intl.DateTimeFormat(
-              "en-US",
-              {
-                month:
-                  "long",
-
-                day:
-                  "numeric",
-
-                year:
-                  "numeric",
-              }
-            ).format(
-              new Date()
-            )}
-
-          </p>
-
-        )}
-
-      </div>
-
-
-      {/* ACTIONS */}
-
-      <div className="actions">
-
-        <button
-  className="primary-button"
-  onClick={downloadCurrentStrip}
->
-  <Download size={18} />
-  DOWNLOAD STRIP
-</button>
-
-        
-
-
-        <button
-          className="secondary-button"
-          onClick={
-            onReset
-          }
-        >
-
-          <RotateCcw
-            size={17}
-          />
-
-          TAKE ANOTHER
-
-        </button>
-
-      </div>
 
 
       {/* PRIVACY */}

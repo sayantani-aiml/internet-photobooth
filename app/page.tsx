@@ -45,10 +45,21 @@ type StripLayout =
 type Decoration =
   | "none"
   | "hearts"
+  | "doubleHeart"
   | "stars"
-  | "doodles"
+  | "glitter"
   | "ribbon"
-  | "flowers";
+  | "bow"
+  | "flowers"
+  | "daisy"
+  | "tulip"
+  | "cherries"
+  | "strawberry"
+  | "butterfly"
+  | "moon"
+  | "doodles"
+  | "camera"
+  | "clover";
 
 type StripFont =
   | "classic"
