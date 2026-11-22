@@ -51,6 +51,8 @@ type CameraBoothProps = {
   filter: Filter;
   filters: FilterOption[];
   setFilter: (filter: Filter) => void;
+
+  onBack?: () => void;
 };
 
 /* =========================================================
@@ -116,6 +118,8 @@ function LiveFilterPreview({
         muted
       />
 
+      <span className={`camera-filter-overlay ${filterClass}`} />
+
       <span className="filter-preview-shine" />
 
       <span className="filter-preview-spark">✦</span>
@@ -139,11 +143,130 @@ export default function CameraBooth({
   filter,
   filters,
   setFilter,
-}: CameraBoothProps)  {
+  onBack,
+}: CameraBoothProps) {
   const [zoom, setZoom] = useState(1);
   const [flipped, setFlipped] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+
+  // Re-render trigger when modifying photos array for retakes
+  const [, setRenderTrigger] = useState(0);
+
+  // Mobile detection for Front <-> Back flip
+  const [isMobile, setIsMobile] = useState(false);
+  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+
+  useEffect(() => {
+    const checkMobile = () => {
+      const hasCoarse =
+        typeof window !== "undefined" &&
+        window.matchMedia("(pointer: coarse)").matches;
+      const isMobileUA =
+        typeof navigator !== "undefined" &&
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent
+        );
+      setIsMobile(Boolean(hasCoarse || isMobileUA));
+    };
+
+    checkMobile();
+  }, []);
+
+  /*
+   * Mirroring calculation:
+   * Front camera ("user") is mirrored by default; toggling "flipped" unmirrors it.
+   * Back camera ("environment") is unmirrored by default; toggling "flipped" mirrors it.
+   */
+  const isMirrored = facingMode === "user" ? !flipped : flipped;
+
+  /*
+   * If facingMode is environment (back camera), intercept canvas.getContext('2d').drawImage
+   * on the hidden canvas so the captured photo is not mirrored backwards.
+   */
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+
+    const canvas = document.querySelector<HTMLCanvasElement>(".hidden-canvas");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const ctxAny = ctx as any;
+    if (!ctxAny.__origDrawImage) {
+      ctxAny.__origDrawImage = ctx.drawImage.bind(ctx);
+    }
+
+    if (facingMode === "environment") {
+      ctx.drawImage = function (...args: any[]) {
+        ctx.save();
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+        ctxAny.__origDrawImage.apply(ctx, args);
+        ctx.restore();
+      } as any;
+    } else {
+      ctx.drawImage = ctxAny.__origDrawImage;
+    }
+
+    return () => {
+      if (ctxAny.__origDrawImage) {
+        ctx.drawImage = ctxAny.__origDrawImage;
+      }
+    };
+  }, [facingMode]);
+
+  /*
+   * Switch between front and back camera on mobile devices
+   */
+  const toggleFacingMode = async () => {
+    const video = videoRef.current;
+    if (!video || !navigator.mediaDevices?.getUserMedia) return;
+
+    const nextMode: "user" | "environment" =
+      facingMode === "user" ? "environment" : "user";
+
+    try {
+      // 1. Cleanly stop current tracks
+      const currentStream = video.srcObject as MediaStream | null;
+      if (currentStream && typeof currentStream.getTracks === "function") {
+        currentStream.getTracks().forEach((track) => track.stop());
+      }
+
+      // 2. Request new stream with next facingMode
+      const newStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: nextMode },
+          width: { ideal: 1280 },
+          height: { ideal: 960 },
+        },
+        audio: false,
+      });
+
+      // 3. Attach and play
+      video.srcObject = newStream;
+      await video.play();
+      setFacingMode(nextMode);
+    } catch (err) {
+      console.warn("Could not switch camera facingMode:", err);
+      // Fallback: attempt to restore previous camera
+      try {
+        const fallbackStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: facingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 960 },
+          },
+          audio: false,
+        });
+        video.srcObject = fallbackStream;
+        await video.play();
+      } catch (fallbackErr) {
+        console.error("Failed to restore fallback camera:", fallbackErr);
+      }
+    }
+  };
 
   /*
    * Make sure the video actually starts playing
@@ -151,7 +274,6 @@ export default function CameraBooth({
    */
   useEffect(() => {
     const video = videoRef.current;
-
     if (!video) return;
 
     setVideoReady(false);
@@ -165,22 +287,41 @@ export default function CameraBooth({
       }
     };
 
-    video.addEventListener(
-      "loadedmetadata",
-      handleLoaded
-    );
+    video.addEventListener("loadedmetadata", handleLoaded);
 
     if (video.readyState >= 2) {
       void handleLoaded();
     }
 
     return () => {
-      video.removeEventListener(
-        "loadedmetadata",
-        handleLoaded
-      );
+      video.removeEventListener("loadedmetadata", handleLoaded);
     };
   }, [videoRef]);
+
+  /*
+   * Retake last shot:
+   * Removes the most recently captured photo from the captured array,
+   * decrements the counter, and lets user reshoot cleanly.
+   */
+  const currentPhotos = photos || [];
+  const capturedCount = currentPhotos.length;
+  const isCountingDown = countdown !== null;
+
+  const handleRetake = () => {
+    if (capturedCount > 0 && !isCountingDown) {
+      currentPhotos.pop();
+      setRenderTrigger((v) => v + 1);
+    }
+  };
+
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+    } else if (typeof window !== "undefined") {
+      // Return to setup stage
+      window.history.back();
+    }
+  };
 
   return (
     <motion.section
@@ -199,370 +340,342 @@ export default function CameraBooth({
       }}
     >
       {/* =====================================
-          DECORATIVE BACKGROUND
+          DECORATIVE BACKGROUND DOODLES
          ===================================== */}
-
-      <div className="camera-decoration camera-star-one">
+      <div className="camera-decoration camera-star-one doodle-desktop-only">
         ✦
       </div>
-
-      <div className="camera-decoration camera-star-two">
+      <div className="camera-decoration camera-star-two doodle-desktop-only">
         ✧
       </div>
-
-      <div className="camera-decoration camera-heart">
+      <div className="camera-decoration camera-heart doodle-desktop-only">
         ♡
       </div>
 
       {/* =====================================
           TOP BAR
          ===================================== */}
-
       <header className="camera-topbar">
-        <span className="rec-indicator">
-          <i />
-          REC
-        </span>
+        <div className="camera-topbar-left">
+          {onBack && (
+            <button
+              type="button"
+              className="back-button camera-back-btn"
+              onClick={handleBack}
+            >
+              ← BACK
+            </button>
+          )}
+
+          <span className="rec-indicator">
+            <i />
+            REC
+          </span>
+        </div>
 
         <div className="shot-counter">
-          <strong>
-            {String(
-              Math.min(photosTaken + 1, photoCount)
-            ).padStart(2, "0")}
-          </strong>
-
-          <span>/</span>
-
-          <strong>
+          <span className="shot-num">
+            {String(Math.min(capturedCount + 1, photoCount)).padStart(2, "0")}
+          </span>
+          <span className="shot-divider">/</span>
+          <span className="shot-total">
             {String(photoCount).padStart(2, "0")}
-          </strong>
-
-          <small>
-            little moment no. {Math.min(
-              photosTaken + 1,
-              photoCount
-            )}
+          </span>
+          <small className="shot-label">
+            little moment no. {Math.min(capturedCount + 1, photoCount)} ♡
           </small>
         </div>
 
-        <button
-          type="button"
-          className="glass-icon-button"
-          onClick={() =>
-            setSound((current) => !current)
-          }
-          aria-label="Toggle sound"
-        >
-          {sound ? (
-            <Volume2 size={17} />
-          ) : (
-            <VolumeX size={17} />
-          )}
-        </button>
+        <div className="camera-topbar-right">
+          <button
+            type="button"
+            className="glass-icon-button sound-toggle-btn"
+            onClick={() => setSound((current) => !current)}
+            aria-label="Toggle sound"
+            title={sound ? "Mute sounds" : "Enable sounds"}
+          >
+            {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
+          </button>
+        </div>
       </header>
 
       {/* =====================================
           MAIN CAMERA AREA
          ===================================== */}
-
       <div className="booth-camera-layout">
-
         {/* PHOTO PREVIEW RAIL */}
-
         <aside className="photo-preview-rail">
-          <div className="preview-label">
-            memories
-          </div>
+          <div className="preview-label">✦ memories ✦</div>
 
           <div className="preview-slots">
-            {Array.from(
-              { length: photoCount },
-              (_, index) => {
-                const image = photos?.[index];
+            {Array.from({ length: photoCount }, (_, index) => {
+              const image = currentPhotos[index];
+              const isCurrent = index === capturedCount;
 
-                return (
-                  <motion.div
-                    key={index}
-                    className={`preview-slot ${
-                      index === photosTaken
-                        ? "preview-current"
-                        : ""
-                    } ${
-                      image
-                        ? "preview-filled"
-                        : ""
-                    }`}
-                    animate={
-                      index === photosTaken
-                        ? {
-                            scale: [1, 1.04, 1],
-                          }
-                        : {}
-                    }
-                    transition={{
-                      duration: 1.8,
-                      repeat:
-                        index === photosTaken
-                          ? Infinity
-                          : 0,
-                    }}
-                  >
-                    {image ? (
-                      <img
-                        src={image}
-                        alt={`Captured photo ${
-                          index + 1
-                        }`}
-                      />
-                    ) : (
-                      <span>
-                        {String(index + 1).padStart(
-                          2,
-                          "0"
-                        )}
-                      </span>
-                    )}
+              return (
+                <motion.div
+                  key={index}
+                  className={`preview-slot ${
+                    isCurrent ? "preview-current" : ""
+                  } ${image ? "preview-filled" : ""}`}
+                  animate={
+                    isCurrent
+                      ? {
+                          scale: [1, 1.04, 1],
+                        }
+                      : {}
+                  }
+                  transition={{
+                    duration: 1.8,
+                    repeat: isCurrent ? Infinity : 0,
+                  }}
+                >
+                  {image ? (
+                    <img
+                      src={image}
+                      alt={`Captured photo ${index + 1}`}
+                    />
+                  ) : (
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                  )}
 
-                    <small>
-                      {String(index + 1).padStart(
-                        2,
-                        "0"
-                      )}
-                    </small>
-                  </motion.div>
-                );
-              }
-            )}
+                  <small>{String(index + 1).padStart(2, "0")}</small>
+                </motion.div>
+              );
+            })}
           </div>
         </aside>
 
         {/* CAMERA COLUMN */}
-
         <div className="camera-column">
+          {/* CAMERA FRAME (Polaroid scrapbook card) */}
+          <div className="camera-frame-wrapper">
+            {/* Scrapbook washi tape on top of the polaroid card */}
+            <div className="card-washi-tape tape-pink tape-corner-left" />
+            <div className="card-washi-tape tape-yellow tape-corner-right" />
 
-          {/* CAMERA FRAME */}
-
-          <div className="camera-frame">
-
-            <video
-              ref={videoRef}
-              className={`camera-video ${filteredClass} ${
-                flipped
-                  ? "camera-flipped"
-                  : ""
-              }`}
-              playsInline
-              autoPlay
-              muted
-              onCanPlay={() =>
-                setVideoReady(true)
-              }
-              style={{
-                transform: `
-                  scaleX(${flipped ? -1 : 1})
-                  scale(${zoom})
-                `,
-              }}
-            />
-
-            {/* Filter */}
-
-            <div
-              className={`view-filter ${filteredClass}`}
-            />
-
-            {/* Grid */}
-
-            {showGrid && (
-              <div className="camera-grid">
-                {Array.from(
-                  { length: 9 },
-                  (_, index) => (
-                    <span key={index} />
-                  )
-                )}
-              </div>
-            )}
-
-            {/* Corners */}
-
-            <div className="camera-corner corner-tl" />
-            <div className="camera-corner corner-tr" />
-            <div className="camera-corner corner-bl" />
-            <div className="camera-corner corner-br" />
-
-            {/* Camera status */}
-
-            {!videoReady && !error && (
-              <div className="camera-loading">
-                <div className="loading-ring" />
-                <span>
-                  opening the booth...
-                </span>
-              </div>
-            )}
-
-            {/* Countdown */}
-
-            {countdown !== null && (
-              <motion.div
-                key={countdown}
-                className="countdown"
-                initial={{
-                  scale: 1.45,
-                  opacity: 0,
-                }}
-                animate={{
-                  scale: 1,
-                  opacity: 1,
-                }}
-                transition={{
-                  duration: 0.22,
-                }}
-              >
-                {countdown === 0
-                  ? "✦"
-                  : countdown}
-              </motion.div>
-            )}
-
-            {/* Flash */}
-
-            {flash && (
-              <motion.div
-                className="flash"
-                initial={{
-                  opacity: 0,
-                }}
-                animate={{
-                  opacity: 1,
-                }}
-                exit={{
-                  opacity: 0,
+            <div className="camera-frame">
+              <video
+                ref={videoRef}
+                className={`camera-video ${filteredClass} ${
+                  isMirrored ? "camera-flipped" : ""
+                }`}
+                playsInline
+                autoPlay
+                muted
+                onCanPlay={() => setVideoReady(true)}
+                style={{
+                  transform: `
+                    scaleX(${isMirrored ? -1 : 1})
+                    scale(${zoom})
+                  `,
                 }}
               />
-            )}
+
+              {/* Filter */}
+              <div className={`view-filter ${filteredClass}`} />
+
+              {/* Grid */}
+              {showGrid && (
+                <div className="camera-grid">
+                  {Array.from({ length: 9 }, (_, index) => (
+                    <span key={index} />
+                  ))}
+                </div>
+              )}
+
+              {/* Corners */}
+              <div className="camera-corner corner-tl" />
+              <div className="camera-corner corner-tr" />
+              <div className="camera-corner corner-bl" />
+              <div className="camera-corner corner-br" />
+
+              {/* Camera status */}
+              {!videoReady && !error && (
+                <div className="camera-loading">
+                  <div className="loading-ring" />
+                  <span>opening the booth...</span>
+                </div>
+              )}
+
+              {/* Countdown */}
+              {countdown !== null && (
+                <motion.div
+                  key={countdown}
+                  className="countdown"
+                  initial={{
+                    scale: 1.45,
+                    opacity: 0,
+                  }}
+                  animate={{
+                    scale: 1,
+                    opacity: 1,
+                  }}
+                  transition={{
+                    duration: 0.22,
+                  }}
+                >
+                  {countdown === 0 ? "✦" : countdown}
+                </motion.div>
+              )}
+
+              {/* Flash */}
+              {flash && (
+                <motion.div
+                  className="flash"
+                  initial={{
+                    opacity: 0,
+                  }}
+                  animate={{
+                    opacity: 1,
+                  }}
+                  exit={{
+                    opacity: 0,
+                  }}
+                />
+              )}
+            </div>
           </div>
 
           {/* =================================
               CAMERA CONTROLS
              ================================= */}
-
           <div className="camera-controls">
-
             {/* Zoom */}
-
             <div className="zoom-control">
               <button
                 type="button"
                 onClick={() =>
                   setZoom((value) =>
-                    Math.max(
-                      1,
-                      Number(
-                        (value - 0.1).toFixed(1)
-                      )
-                    )
+                    Math.max(1, Number((value - 0.1).toFixed(1)))
                   )
                 }
                 disabled={zoom <= 1}
+                aria-label="Zoom out"
               >
                 <Minus size={14} />
               </button>
 
-              <span>
-                {zoom.toFixed(1)}×
-              </span>
+              <span>{zoom.toFixed(1)}×</span>
 
               <button
                 type="button"
                 onClick={() =>
                   setZoom((value) =>
-                    Math.min(
-                      1.6,
-                      Number(
-                        (value + 0.1).toFixed(1)
-                      )
-                    )
+                    Math.min(1.6, Number((value + 0.1).toFixed(1)))
                   )
                 }
+                aria-label="Zoom in"
               >
                 <Plus size={14} />
               </button>
             </div>
 
-            {/* Flip */}
+            {/* Mobile-Only Front <-> Back Camera Switch */}
+            {isMobile && (
+              <button
+                type="button"
+                className={`glass-control-button flip-cam-button ${
+                  facingMode === "environment" ? "control-active" : ""
+                }`}
+                onClick={toggleFacingMode}
+                title="Switch between front and back camera"
+              >
+                <span>⇄</span>
+                {facingMode === "user" ? "Back Cam" : "Front Cam"}
+              </button>
+            )}
 
-            <button
-              type="button"
-              className="glass-control-button"
-              onClick={() =>
-                setFlipped((value) => !value)
-              }
-            >
-              <RotateCcw size={14} />
-              Flip
-            </button>
+            {/* Desktop Horizontal Mirror Toggle */}
+            {!isMobile && (
+              <button
+                type="button"
+                className={`glass-control-button ${
+                  flipped ? "control-active" : ""
+                }`}
+                onClick={() => setFlipped((value) => !value)}
+                title="Mirror camera horizontally"
+              >
+                <RotateCcw size={14} />
+                Mirror
+              </button>
+            )}
 
             {/* Grid */}
-
             <button
               type="button"
               className={`glass-control-button ${
-                showGrid
-                  ? "control-active"
-                  : ""
+                showGrid ? "control-active" : ""
               }`}
-              onClick={() =>
-                setShowGrid((value) => !value)
-              }
+              onClick={() => setShowGrid((value) => !value)}
+              title="Toggle framing grid"
             >
               <Grid3X3 size={14} />
               Grid
             </button>
+
+            {/* Retake Last Shot (in controls row) */}
+            {capturedCount > 0 && !isCountingDown && (
+              <button
+                type="button"
+                className="glass-control-button retake-control-btn"
+                onClick={handleRetake}
+                title="Undo and reshoot the previous photo"
+              >
+                <RotateCcw size={14} />
+                Retake Last
+              </button>
+            )}
           </div>
 
           {/* Prompt */}
-
-          <p className="prompt">
-            {prompt}
-          </p>
+          <p className="prompt">{prompt}</p>
 
           {/* Error */}
+          {error && <div className="camera-error">{error}</div>}
 
-          {error && (
-            <div className="camera-error">
-              {error}
-            </div>
-          )}
+          {/* SNAP BUTTON & RETAKE PILL ROW */}
+          <div className="snap-actions-row">
+            <motion.button
+              type="button"
+              className="snap-button"
+              onClick={onSnap}
+              disabled={
+                countdown !== null ||
+                !!error ||
+                !videoReady ||
+                capturedCount >= photoCount
+              }
+              whileHover={{
+                scale: 1.03,
+              }}
+              whileTap={{
+                scale: 0.95,
+              }}
+            >
+              <Camera size={18} />
+              <span>
+                {capturedCount === 0
+                  ? "SNAP"
+                  : `NEXT SHOT (${capturedCount + 1}/${photoCount})`}
+              </span>
+              <span className="snap-arrow">→</span>
+            </motion.button>
 
-          {/* SNAP */}
-
-          <motion.button
-            type="button"
-            className="snap-button"
-            onClick={onSnap}
-            disabled={
-              countdown !== null ||
-              !!error ||
-              !videoReady
-            }
-            whileHover={{
-              scale: 1.03,
-            }}
-            whileTap={{
-              scale: 0.95,
-            }}
-          >
-            <Camera size={18} />
-            <span>SNAP</span>
-            <span className="snap-arrow">
-              →
-            </span>
-          </motion.button>
+            {/* Prominent Retake Pill beside/below Snap when photo taken */}
+            {capturedCount > 0 && !isCountingDown && (
+              <button
+                type="button"
+                className="retake-pill-button"
+                onClick={handleRetake}
+                title="Undo and reshoot the previous photo"
+              >
+                ↺ Retake Last
+              </button>
+            )}
+          </div>
 
           {/* Mood label */}
-
           <div className="mood-label">
             <span>✦</span>
             choose your mood
@@ -570,7 +683,6 @@ export default function CameraBooth({
           </div>
 
           {/* Filter selection cards */}
-
           <div className="camera-filter-list">
             {filters.map((item) => {
               const active = filter === item.id;
@@ -579,9 +691,7 @@ export default function CameraBooth({
                 <button
                   key={item.id}
                   type="button"
-                  className={`camera-filter-card ${
-                    active ? "selected" : ""
-                  }`}
+                  className={`camera-filter-card ${active ? "selected" : ""}`}
                   onClick={() => setFilter(item.id)}
                   disabled={countdown !== null}
                   aria-label={`Use ${item.label} filter`}
@@ -592,9 +702,7 @@ export default function CameraBooth({
                     videoReady={videoReady}
                   />
 
-                  <span className="camera-filter-name">
-                    {item.label}
-                  </span>
+                  <span className="camera-filter-name">{item.label}</span>
 
                   {active && (
                     <span className="camera-filter-check">
@@ -606,35 +714,29 @@ export default function CameraBooth({
             })}
           </div>
 
-          {/* Progress */}
-
+          {/* Progress dots */}
           <div className="progress-dots">
-            {Array.from(
-              { length: photoCount },
-              (_, index) => (
-                <span
-                  key={index}
-                  className={
-                    index < photosTaken
-                      ? "done"
-                      : index === photosTaken
-                      ? "current"
-                      : ""
-                  }
-                >
-                  {index + 1}
-                </span>
-              )
-            )}
+            {Array.from({ length: photoCount }, (_, index) => (
+              <span
+                key={index}
+                className={
+                  index < capturedCount
+                    ? "done"
+                    : index === capturedCount
+                    ? "current"
+                    : ""
+                }
+              >
+                {index + 1}
+              </span>
+            ))}
           </div>
 
           <p className="camera-footer-note">
-            made for silly poses & good memories ♡
+            made for silly poses &amp; good memories ♡
           </p>
         </div>
       </div>
-
-      {/* Hidden canvas remains elsewhere in parent */}
     </motion.section>
   );
 }

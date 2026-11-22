@@ -8729,6 +8729,15 @@ html {
 .camera-stage {
   background: var(--s-bg) !important;
   color: var(--s-text) !important;
+  position: relative !important;
+}
+
+.camera-stage.screen {
+  padding: 12px 20px 16px !important;
+  min-height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
 }
 
 .camera-stage::before,
@@ -8736,109 +8745,945 @@ html {
   display: none !important;
 }
 
-.camera-topbar,
-.rec-indicator,
-.shot-counter {
+/* Camera Topbar */
+.camera-topbar {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 860px !important;
+  margin: 0 auto 10px !important;
+  padding: 0 4px !important;
   color: var(--s-text) !important;
+}
+
+.camera-topbar-left,
+.camera-topbar-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.camera-back-btn {
+  background: var(--s-paper) !important;
+  border: 1.5px solid var(--s-border) !important;
+  border-radius: 20px !important;
+  color: var(--s-text) !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  padding: 5px 12px !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  transition: all 0.2s ease !important;
+}
+
+.camera-back-btn:hover {
+  background: #FFE8ED !important;
+  border-color: var(--s-pink) !important;
+  color: var(--s-pink) !important;
+  transform: translateX(-2px) !important;
+}
+
+.rec-indicator {
+  background: rgba(255, 232, 237, 0.9) !important;
+  border: 1px solid rgba(226, 116, 172, 0.4) !important;
+  border-radius: 12px !important;
+  padding: 3px 8px !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: #D13B76 !important;
+  letter-spacing: 1px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.rec-indicator i {
+  background: #E274AC !important;
+  box-shadow: 0 0 8px #E274AC !important;
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  display: inline-block !important;
+}
+
+.shot-counter {
+  font-family: 'DM Mono', monospace !important;
+  color: var(--s-text) !important;
+  text-align: center !important;
+}
+
+.shot-num,
+.shot-total {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: var(--s-text) !important;
+}
+
+.shot-divider {
+  font-size: 15px !important;
+  color: var(--s-pink) !important;
+  margin: 0 4px !important;
+}
+
+.shot-label {
+  display: block !important;
+  font-size: 11px !important;
+  color: var(--s-muted) !important;
+  font-family: 'Shantell Sans', cursive, sans-serif !important;
+  margin-top: 1px !important;
+}
+
+.sound-toggle-btn {
+  border-radius: 50% !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--s-paper) !important;
+  border: 1.5px solid var(--s-border) !important;
+  color: var(--s-text) !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.sound-toggle-btn:hover {
+  background: #FFE8ED !important;
+  border-color: var(--s-pink) !important;
+  color: var(--s-pink) !important;
+}
+
+/* Main Camera Layout */
+.booth-camera-layout {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 16px !important;
+  width: min(860px, 100%) !important;
+  margin: 0 auto !important;
+}
+
+.camera-column {
+  width: min(520px, 100%) !important;
+  max-width: 520px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+/* Camera Frame Polaroid Card */
+.camera-frame-wrapper {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 520px !important;
+  margin: 0 auto 8px !important;
 }
 
 .camera-frame {
-  border: 2px solid var(--s-border) !important;
-  box-shadow: 0 20px 40px var(--s-shadow) !important;
-}
-
-.glass-icon-button,
-.glass-control-button,
-.zoom-control,
-.camera-filter-card,
-.preview-slot {
   background: var(--s-paper) !important;
-  border: 1px solid var(--s-border) !important;
-  color: var(--s-text) !important;
+  border: 1.5px dashed var(--s-border) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 12px 32px -6px rgba(180, 150, 130, 0.20), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  overflow: hidden !important;
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 4 / 3 !important;
+  max-height: 42vh !important;
 }
 
-.glass-icon-button:hover,
+.camera-video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 20px !important;
+}
+
+/* Controls */
+.camera-controls {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  margin: 6px 0 6px !important;
+}
+
+.glass-control-button,
+.zoom-control {
+  background: var(--s-paper) !important;
+  border: 1.5px solid var(--s-border) !important;
+  border-radius: 20px !important;
+  color: var(--s-text) !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  padding: 5px 12px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
 .glass-control-button:hover,
 .glass-control-button.control-active {
-  background: var(--s-blush) !important;
+  background: #FFE8ED !important;
   border-color: var(--s-pink) !important;
-  color: var(--s-text) !important;
+  color: var(--s-pink) !important;
 }
 
-.camera-filter-card.selected {
-  background: var(--s-blush) !important;
-  border-color: var(--s-pink) !important;
-  color: var(--s-text) !important;
+.flip-cam-button {
+  background: #FFF0F4 !important;
+  border-color: rgba(226, 116, 172, 0.5) !important;
+  color: var(--s-pink) !important;
 }
 
-.camera-filter-card:hover:not(:disabled) {
-  border-color: var(--s-pink) !important;
-  background: var(--s-blush) !important;
+/* Prompt */
+.prompt {
+  font-family: 'Shantell Sans', cursive, sans-serif !important;
+  font-size: 14.5px !important;
+  color: var(--s-text) !important;
+  margin: 4px 0 6px !important;
+  text-align: center !important;
+  line-height: 1.25 !important;
+}
+
+/* Snap & Retake Actions */
+.snap-actions-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  flex-wrap: wrap !important;
+  margin: 6px 0 8px !important;
 }
 
 .snap-button {
   background: var(--s-pink) !important;
-  color: var(--s-text) !important;
-  box-shadow: 0 8px 24px rgba(255, 133, 161, 0.35) !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.6) !important;
+  border-radius: 26px !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  padding: 10px 28px !important;
+  box-shadow: 0 6px 20px rgba(226, 116, 172, 0.38) !important;
+  cursor: pointer !important;
+  transition: all 0.25s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
 }
 
 .snap-button:hover:not(:disabled) {
-  filter: brightness(1.05);
-  transform: translateY(-2px);
+  background: #d85c9a !important;
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow: 0 10px 26px rgba(226, 116, 172, 0.45) !important;
+}
+
+.retake-pill-button {
+  background: var(--s-paper) !important;
+  border: 1.5px dashed var(--s-pink) !important;
+  border-radius: 22px !important;
+  color: var(--s-pink) !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  padding: 9px 18px !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 8px rgba(226, 116, 172, 0.15) !important;
+  transition: all 0.2s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.retake-pill-button:hover {
+  background: #FFE8ED !important;
+  transform: translateY(-1.5px) !important;
+  box-shadow: 0 4px 12px rgba(226, 116, 172, 0.25) !important;
+}
+
+/* Mood Label */
+.mood-label {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: var(--s-muted) !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+  margin: 4px 0 4px !important;
+}
+
+/* Filter cards */
+.camera-filter-list {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin: 4px auto 6px !important;
+  max-width: 100% !important;
+  width: max-content !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  padding: 4px 6px !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(234, 114, 173, 0.4) transparent !important;
+}
+
+.camera-filter-list::-webkit-scrollbar {
+  height: 4px !important;
+}
+
+.camera-filter-list::-webkit-scrollbar-thumb {
+  background: rgba(234, 114, 173, 0.4) !important;
+  border-radius: 999px !important;
+}
+
+.camera-filter-list::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.camera-filter-card {
+  width: 58px !important;
+  flex-shrink: 0 !important;
+  padding: 4px !important;
+  border-radius: 12px !important;
+  background: var(--s-paper) !important;
+  border: 1.5px dashed var(--s-border) !important;
+  color: var(--s-text) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  transition: all 0.2s ease !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+.camera-filter-card:hover:not(:disabled) {
+  background: #FFE8ED !important;
+  border-color: var(--s-pink) !important;
+  transform: translateY(-1.5px) !important;
+}
+
+.camera-filter-card.selected {
+  background: linear-gradient(175deg, var(--s-paper) 0%, rgba(255, 240, 243, 0.7) 100%) !important;
+  border: 2px solid var(--s-pink) !important;
+  color: var(--s-text) !important;
+}
+
+.camera-filter-preview {
+  width: 48px !important;
+  height: 48px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  position: relative !important;
+  display: block !important;
+}
+
+.camera-filter-name {
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  margin-top: 3px !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* Photo preview rail (mini-polaroids) */
+.photo-preview-rail {
+  width: 82px !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+}
+
+.preview-label {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: var(--s-muted) !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+  margin-bottom: 6px !important;
+}
+
+.preview-slots {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+.preview-slot {
+  width: 72px !important;
+  height: 54px !important;
+  background: var(--s-paper) !important;
+  border: 1.5px solid var(--s-border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 3px 10px rgba(180, 150, 130, 0.12) !important;
+  padding: 3px !important;
+  transition: all 0.25s ease !important;
+}
+
+.preview-slot.preview-current {
+  border-color: var(--s-pink) !important;
+  box-shadow: 0 4px 14px rgba(226, 116, 172, 0.28) !important;
+}
+
+.preview-slot.preview-filled {
+  border-color: var(--s-pink) !important;
+}
+
+.preview-slot img {
+  border-radius: 6px !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+/* Countdown */
+.countdown {
+  background: var(--s-pink) !important;
+  color: #ffffff !important;
+  border-radius: 50% !important;
+  width: 76px !important;
+  height: 76px !important;
+  font-family: 'Shantell Sans', cursive, sans-serif !important;
+  font-size: 38px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 28px rgba(226, 116, 172, 0.5) !important;
+}
+
+/* Progress dots */
+.progress-dots {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+  margin-bottom: 4px !important;
+}
+
+.progress-dots span {
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 10px !important;
+  line-height: 20px !important;
+  border-radius: 50% !important;
+  font-family: 'DM Mono', monospace !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.progress-dots span.done {
+  background: var(--s-pink) !important;
+  color: #fff !important;
+}
+
+.progress-dots span.current {
+  border: 2px solid var(--s-pink) !important;
+  color: var(--s-pink) !important;
+}
+
+.camera-footer-note {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 11px !important;
+  color: var(--s-muted) !important;
+  margin-top: 4px !important;
+  margin-bottom: 0 !important;
+}
+
+@media (max-width: 650px) {
+  .camera-stage.screen {
+    padding: 10px 12px 14px !important;
+  }
+
+  .booth-camera-layout {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  .photo-preview-rail {
+    width: 100% !important;
+    margin-bottom: 4px !important;
+  }
+
+  .preview-slots {
+    flex-direction: row !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  .preview-slot {
+    width: 48px !important;
+    height: 38px !important;
+  }
+
+  .camera-frame-wrapper {
+    max-width: 100% !important;
+  }
+
+  .camera-frame {
+    max-height: 48vh !important;
+  }
 }
 
 /* =========================================================
-   STAGE 4: DEVELOPING STAGE
+   STAGE 4: DEVELOPING STAGE (V2 MAGICAL SCRAPBOOK)
    ========================================================= */
 .developing {
   background: var(--s-bg) !important;
   color: var(--s-text) !important;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  min-height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 40px 20px !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+}
+
+.developing-card {
+  position: relative !important;
+  background: var(--s-paper) !important;
+  border: 1.5px dashed var(--s-border) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 16px 44px -8px rgba(180, 150, 130, 0.22), 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  padding: 44px 34px 38px !important;
+  max-width: 460px !important;
+  width: 100% !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+}
+
+/* Floating Scrapbook Doodles */
+.develop-doodle {
+  position: absolute !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+  animation: float-develop-doodle 3.2s ease-in-out infinite alternate !important;
+}
+
+.doodle-top-left {
+  top: -14px !important;
+  left: -14px !important;
+  animation-delay: 0s !important;
+}
+
+.doodle-top-right {
+  top: -12px !important;
+  right: -12px !important;
+  animation-delay: 0.8s !important;
+}
+
+.doodle-bottom-left {
+  bottom: -10px !important;
+  left: -12px !important;
+  animation-delay: 1.6s !important;
+}
+
+.doodle-bottom-right {
+  bottom: 26px !important;
+  right: -14px !important;
+  animation-delay: 2.4s !important;
+}
+
+@keyframes float-develop-doodle {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-7px) rotate(8deg); }
+}
+
+.develop-icon-wrap {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 50% !important;
+  background: #FFE8ED !important;
+  border: 1.5px solid var(--s-pink) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: 12px !important;
+  color: var(--s-pink) !important;
+  box-shadow: 0 4px 12px rgba(226, 116, 172, 0.2) !important;
 }
 
 .develop-icon {
-  color: var(--s-pink);
-}
-
-.develop-text {
   color: var(--s-pink) !important;
 }
 
+.develop-eyebrow {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--s-pink) !important;
+  letter-spacing: 1.8px !important;
+  display: block !important;
+  margin-bottom: 6px !important;
+}
+
+.develop-heading {
+  font-family: 'Shantell Sans', 'Caveat', cursive, Georgia, serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: var(--s-text) !important;
+  margin: 0 0 6px !important;
+  min-height: 32px !important;
+}
+
+.develop-subheading {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 11.5px !important;
+  color: var(--s-muted) !important;
+  margin: 0 0 20px !important;
+  letter-spacing: 0.2px !important;
+}
+
+/* Progress bar */
+.develop-bar-container {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-bottom: 22px !important;
+}
+
 .develop-bar {
-  border-color: var(--s-border) !important;
-  background: var(--s-paper) !important;
+  flex: 1 !important;
+  height: 12px !important;
+  background: var(--s-bg) !important;
+  border: 1px solid var(--s-border) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  padding: 2px !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06) !important;
 }
 
 .develop-bar span {
-  background: var(--s-pink) !important;
+  height: 100% !important;
+  background: linear-gradient(90deg, #FFCAD4, var(--s-pink)) !important;
+  border-radius: 8px !important;
+  display: block !important;
+  box-shadow: 0 0 10px rgba(226, 116, 172, 0.4) !important;
 }
 
 .percent {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--s-text) !important;
+  min-width: 42px !important;
+  text-align: right !important;
+  margin: 0 !important;
+}
+
+/* =========================================================
+   POLAROID DEVELOPING RIG & INTERACTION
+   ========================================================= */
+.polaroid-develop-rig {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 250px !important;
+  margin: 0 auto !important;
+  position: relative !important;
+}
+
+/* Printer Chassis */
+.printer-chassis {
+  width: 216px !important;
+  background: linear-gradient(165deg, #FFF0F3 0%, #FEE5EB 100%) !important;
+  border: 1.5px solid var(--s-border) !important;
+  border-radius: 14px 14px 5px 5px !important;
+  box-shadow: 0 6px 16px rgba(226, 116, 172, 0.12), 0 2px 5px rgba(0,0,0,0.04) !important;
+  padding: 8px 12px 6px !important;
+  position: relative !important;
+  z-index: 10 !important;
+  box-sizing: border-box !important;
+}
+
+.printer-chassis-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 8px !important;
   color: var(--s-muted) !important;
+  margin-bottom: 6px !important;
+  letter-spacing: 0.5px !important;
 }
 
-.printer {
-  background: linear-gradient(
-    160deg,
-    #ede5dc,
-    #ddd6cb
-  ) !important;
-  border-color: var(--s-border) !important;
-  box-shadow: 0 20px 50px rgba(64, 56, 49, 0.18) !important;
+.printer-led-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
 }
 
-.printer-slot {
-  background: var(--s-border) !important;
-  border-color: var(--s-border) !important;
+.printer-led-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: #4ADE80 !important;
+  box-shadow: 0 0 6px #4ADE80 !important;
+  animation: printer-led-pulse 1.3s infinite ease-in-out !important;
 }
 
-.paper-peek {
-  background: var(--s-paper) !important;
+@keyframes printer-led-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
 }
+
+.printer-led-text {
+  font-size: 7.5px !important;
+  font-weight: 700 !important;
+  color: #16A34A !important;
+}
+
+.printer-brand {
+  font-weight: 700 !important;
+  color: var(--s-pink) !important;
+  letter-spacing: 0.8px !important;
+  font-size: 8.5px !important;
+}
+
+.printer-heart {
+  color: var(--s-pink) !important;
+  font-size: 10px !important;
+}
+
+.printer-slot-opening {
+  width: 100% !important;
+  height: 6px !important;
+  background: #241D1A !important;
+  border-radius: 3px !important;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6) !important;
+}
+
+/* Slide Window & Emerging Polaroid */
+.polaroid-slide-window {
+  width: 190px !important;
+  height: 168px !important;
+  overflow: hidden !important;
+  position: relative !important;
+  margin-top: -3px !important;
+  z-index: 5 !important;
+  display: flex !important;
+  justify-content: center !important;
+  padding-bottom: 4px !important;
+}
+
+.emerging-polaroid {
+  width: 136px !important;
+  background: #FFFFFF !important;
+  border-radius: 8px 8px 4px 4px !important;
+  border: 1.5px solid rgba(220, 205, 195, 0.85) !important;
+  box-shadow: 0 8px 24px rgba(180, 150, 130, 0.22), 0 2px 6px rgba(0, 0, 0, 0.05) !important;
+  padding: 8px 8px 10px !important;
+  cursor: pointer !important;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+
+.emerging-polaroid:hover {
+  box-shadow: 0 10px 28px rgba(226, 116, 172, 0.28) !important;
+}
+
+/* Polaroid Shake Animation */
+@keyframes polaroid-shake {
+  0% { transform: translateY(0) rotate(0deg); }
+  15% { transform: translateY(0) rotate(-6deg) scale(1.03); }
+  30% { transform: translateY(0) rotate(6deg) scale(1.03); }
+  45% { transform: translateY(0) rotate(-4deg); }
+  60% { transform: translateY(0) rotate(4deg); }
+  75% { transform: translateY(0) rotate(-2deg); }
+  90% { transform: translateY(0) rotate(1deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+.emerging-polaroid.polaroid-shaking {
+  animation: polaroid-shake 0.52s ease-in-out !important;
+}
+
+.polaroid-mini-tape {
+  width: 36px !important;
+  height: 8px !important;
+  background: rgba(255, 230, 160, 0.75) !important;
+  border: 0.5px dashed rgba(200, 160, 60, 0.4) !important;
+  transform: rotate(-3deg) !important;
+  margin-bottom: 5px !important;
+  border-radius: 2px !important;
+}
+
+.polaroid-photo-frame {
+  width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 5px !important;
+  overflow: hidden !important;
+  position: relative !important;
+  background: #231C1A !important;
+  transition: filter 0.2s ease-out !important;
+}
+
+.polaroid-photo-surface {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative !important;
+  overflow: hidden !important;
+  background: linear-gradient(135deg, #FFCAD4 0%, #C5D7F8 50%, #FFE5A3 100%) !important;
+}
+
+.mini-photo-art {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative !important;
+}
+
+.mini-photo-sun {
+  position: absolute !important;
+  top: 10px !important;
+  right: 12px !important;
+  font-size: 15px !important;
+  color: #FFF388 !important;
+  text-shadow: 0 0 6px rgba(255, 170, 0, 0.7) !important;
+}
+
+.mini-photo-hills {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: -15% !important;
+  right: -15% !important;
+  height: 44% !important;
+  background: linear-gradient(180deg, #F9B2C4 0%, #E37996 100%) !important;
+  border-radius: 50% 50% 0 0 !important;
+}
+
+.mini-photo-sparkles {
+  position: absolute !important;
+  top: 14px !important;
+  left: 10px !important;
+  display: flex !important;
+  gap: 3px !important;
+  font-size: 9px !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.15) !important;
+}
+
+.polaroid-film-haze {
+  position: absolute !important;
+  inset: 0 !important;
+  background: radial-gradient(circle at 50% 45%, rgba(35, 28, 26, 0.92) 0%, rgba(20, 15, 14, 0.98) 100%) !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease-out !important;
+}
+
+.polaroid-chin {
+  margin-top: 7px !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 1px !important;
+}
+
+.chin-caption {
+  font-family: 'Shantell Sans', 'Caveat', cursive !important;
+  font-size: 10.5px !important;
+  color: #4A3E39 !important;
+  font-weight: 600 !important;
+}
+
+.chin-date {
+  font-family: 'DM Mono', monospace !important;
+  font-size: 7.5px !important;
+  color: var(--s-muted) !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+}
+
+/* Shake Interaction Area & Pill */
+.shake-interaction-area {
+  margin-top: 10px !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+.shake-pill-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 14px !important;
+  border-radius: 999px !important;
+  background: #FFE8ED !important;
+  border: 1.5px solid var(--s-pink) !important;
+  color: var(--s-pink) !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  box-shadow: 0 3px 8px rgba(226, 116, 172, 0.16) !important;
+  transition: all 0.2s ease !important;
+}
+
+.shake-pill-button:hover {
+  transform: translateY(-1.5px) scale(1.03) !important;
+  background: #FFDDE5 !important;
+  box-shadow: 0 5px 12px rgba(226, 116, 172, 0.25) !important;
+}
+
+.shake-pill-button.active {
+  transform: scale(0.96) !important;
+  background: #FFCAD4 !important;
+}
+
+.shake-sparkle-particle {
+  position: absolute !important;
+  left: 50% !important;
+  top: 45% !important;
+  pointer-events: none !important;
+  font-size: 14px !important;
+  z-index: 20 !important;
+}
+
+/* Postage Stamp Badge */
+.film-stamp-badge {
+  position: absolute !important;
+  bottom: -10px !important;
+  right: 18px !important;
+  background: #FFF8D6 !important;
+  border: 1.5px dashed #E5C365 !important;
+  border-radius: 6px !important;
+  padding: 4px 9px !important;
+  transform: rotate(4deg) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 8.5px !important;
+  font-weight: 700 !important;
+  color: #8C6F2D !important;
+  letter-spacing: 0.6px !important;
+  user-select: none !important;
+  z-index: 12 !important;
+}
+
+.film-stamp-badge .stamp-heart {
+  color: var(--s-pink) !important;
+  font-size: 10px !important;
+}
+
 
 /* =========================================================
    STAGE 5: RESULT / PHOTO STRIP STAGE
@@ -9591,3 +10436,271 @@ html {
   color: var(--s-pink) !important;
   transform: scale(1.12) !important;
 }
+
+/* =========================================================
+   MILESTONE 11 — 5 NEW PINTEREST-CODED AESTHETIC FILTERS
+   sunbeam, hibiscus, dusk, sunset, midnight
+   ========================================================= */
+
+/* Filter CSS grading rules */
+.filter-sunbeam,
+.camera-filter-preview.filter-sunbeam .camera-filter-video,
+.camera-filter-video.filter-sunbeam,
+.camera-video.filter-sunbeam {
+  filter: brightness(1.08) contrast(0.92) saturate(1.18) sepia(0.24) hue-rotate(-6deg) !important;
+}
+
+.filter-hibiscus,
+.camera-filter-preview.filter-hibiscus .camera-filter-video,
+.camera-filter-video.filter-hibiscus,
+.camera-video.filter-hibiscus {
+  filter: contrast(1.12) brightness(0.96) saturate(1.38) sepia(0.18) hue-rotate(-28deg) !important;
+}
+
+.filter-dusk,
+.camera-filter-preview.filter-dusk .camera-filter-video,
+.camera-filter-video.filter-dusk,
+.camera-video.filter-dusk {
+  filter: contrast(0.92) brightness(1.04) saturate(1.22) sepia(0.32) hue-rotate(-10deg) !important;
+}
+
+.filter-sunset,
+.camera-filter-preview.filter-sunset .camera-filter-video,
+.camera-filter-video.filter-sunset,
+.camera-video.filter-sunset {
+  filter: contrast(1.26) brightness(0.92) saturate(1.55) sepia(0.38) hue-rotate(-18deg) !important;
+}
+
+.filter-midnight,
+.camera-filter-preview.filter-midnight .camera-filter-video,
+.camera-filter-video.filter-midnight,
+.camera-video.filter-midnight {
+  filter: contrast(1.08) brightness(0.94) saturate(0.85) sepia(0.22) hue-rotate(195deg) !important;
+}
+
+/* Overlays & blend modes */
+.photo-filter-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  border-radius: inherit !important;
+  z-index: 3 !important;
+}
+
+.camera-filter-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  border-radius: inherit !important;
+  z-index: 1 !important;
+}
+
+.view-filter.filter-classic,
+.photo-filter-overlay.filter-overlay-classic,
+.camera-filter-overlay.filter-classic {
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+
+.view-filter.filter-cherry,
+.photo-filter-overlay.filter-overlay-cherry,
+.camera-filter-overlay.filter-cherry {
+  background: rgba(180, 30, 70, 0.08) !important;
+}
+
+.view-filter.filter-vintage,
+.photo-filter-overlay.filter-overlay-vintage,
+.camera-filter-overlay.filter-vintage {
+  background: rgba(150, 100, 45, 0.12) !important;
+}
+
+.view-filter.filter-dream,
+.photo-filter-overlay.filter-overlay-dream,
+.camera-filter-overlay.filter-dream {
+  background: rgba(140, 80, 255, 0.08) !important;
+}
+
+.view-filter.filter-sunbeam,
+.photo-filter-overlay.filter-overlay-sunbeam,
+.camera-filter-overlay.filter-sunbeam {
+  background: rgba(255, 224, 160, 0.16) !important;
+  mix-blend-mode: soft-light !important;
+}
+
+.view-filter.filter-hibiscus,
+.photo-filter-overlay.filter-overlay-hibiscus,
+.camera-filter-overlay.filter-hibiscus {
+  background: linear-gradient(135deg, rgba(255, 45, 117, 0.28), rgba(160, 12, 58, 0.24)) !important;
+  mix-blend-mode: soft-light !important;
+}
+
+.view-filter.filter-dusk,
+.photo-filter-overlay.filter-overlay-dusk,
+.camera-filter-overlay.filter-dusk {
+  background: linear-gradient(180deg, rgba(255, 155, 90, 0.22), rgba(75, 45, 35, 0.18)) !important;
+  mix-blend-mode: screen !important;
+}
+
+.view-filter.filter-sunset,
+.photo-filter-overlay.filter-overlay-sunset,
+.camera-filter-overlay.filter-sunset {
+  background: linear-gradient(135deg, rgba(255, 94, 0, 0.30), rgba(130, 15, 0, 0.26)) !important;
+  mix-blend-mode: soft-light !important;
+}
+
+.view-filter.filter-midnight,
+.photo-filter-overlay.filter-overlay-midnight,
+.camera-filter-overlay.filter-midnight {
+  background: linear-gradient(135deg, rgba(98, 66, 255, 0.34), rgba(45, 20, 120, 0.30)) !important;
+  mix-blend-mode: screen !important;
+}
+
+/* Live filter thumbnail shines */
+.camera-filter-preview.filter-sunbeam .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(255, 224, 160, 0.25), transparent 60%) !important;
+}
+
+.camera-filter-preview.filter-hibiscus .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(255, 45, 117, 0.30), transparent 60%) !important;
+}
+
+.camera-filter-preview.filter-dusk .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(255, 155, 90, 0.25), transparent 60%) !important;
+}
+
+.camera-filter-preview.filter-sunset .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(255, 94, 0, 0.28), transparent 60%) !important;
+}
+
+.camera-filter-preview.filter-midnight .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(98, 66, 255, 0.28), transparent 60%) !important;
+}
+
+/* Light leaks for 5 new filters */
+.light-leak-sunbeam {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(255, 224, 160, 0.18) 46%,
+    rgba(255, 240, 190, 0.35) 50%,
+    rgba(255, 210, 130, 0.14) 56%,
+    transparent 66%,
+    transparent 100%
+  ) !important;
+}
+
+.light-leak-hibiscus {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(255, 45, 117, 0.22) 46%,
+    rgba(255, 110, 160, 0.38) 50%,
+    rgba(180, 20, 70, 0.16) 56%,
+    transparent 66%,
+    transparent 100%
+  ) !important;
+}
+
+.light-leak-dusk {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(255, 155, 90, 0.20) 46%,
+    rgba(255, 185, 130, 0.35) 50%,
+    rgba(210, 110, 60, 0.15) 56%,
+    transparent 66%,
+    transparent 100%
+  ) !important;
+}
+
+.light-leak-sunset {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(255, 94, 0, 0.24) 46%,
+    rgba(255, 140, 50, 0.38) 50%,
+    rgba(180, 50, 0, 0.16) 56%,
+    transparent 66%,
+    transparent 100%
+  ) !important;
+}
+
+.light-leak-midnight {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(98, 66, 255, 0.22) 46%,
+    rgba(150, 110, 255, 0.36) 50%,
+    rgba(60, 30, 180, 0.16) 56%,
+    transparent 66%,
+    transparent 100%
+  ) !important;
+}
+
+/* Result screen: 3-column filter grid */
+.filter-panel .filter-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+}
+
+.filter-panel .filter-choice {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  cursor: pointer !important;
+  padding: 3px 2px !important;
+  font-size: 8.5px !important;
+  font-family: "DM Mono", monospace !important;
+  letter-spacing: 0.04em !important;
+  color: var(--s-muted) !important;
+  transition: all 0.2s ease !important;
+}
+
+.filter-panel .filter-choice:hover:not(.selected) {
+  color: var(--s-pink) !important;
+  transform: translateY(-1.5px) !important;
+}
+
+.filter-panel .filter-choice.selected {
+  color: var(--s-pink) !important;
+}
+
+.filter-panel .filter-thumb {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  border: 1.5px solid var(--s-border) !important;
+  margin-bottom: 4px !important;
+  background: #f0ebe4 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+  transition: all 0.2s ease !important;
+}
+
+.filter-panel .filter-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+.filter-panel .filter-choice.selected .filter-thumb {
+  border-color: var(--s-pink) !important;
+  box-shadow: 0 0 0 2.5px rgba(234, 114, 173, 0.25) !important;
+  transform: scale(1.03) !important;
+}
+
+.filter-panel .filter-choice:hover:not(.selected) .filter-thumb {
+  border-color: rgba(234, 114, 173, 0.5) !important;
+  transform: translateY(-1px) !important;
+}
+

@@ -2,7 +2,7 @@
 import { toJpeg } from "html-to-image";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { getFilterStyle } from "../lib/filters";
+import { getFilterStyle, type Filter } from "../lib/filters";
 import { removeStickerBg } from "../lib/removeStickerBg";
 import StripCustomizer from "./StripCustomizer";
 import StickerEditor from "./StickerEditor";
@@ -18,12 +18,6 @@ import type {
   Dispatch,
   SetStateAction,
 } from "react";
-
-type Filter =
-  | "classic"
-  | "cherry"
-  | "vintage"
-  | "dream";
 
 type StripStyle =
   | "classic"
@@ -668,6 +662,11 @@ export default function PhotoStrip({
               />
 
               <span
+                className={`photo-filter-overlay filter-overlay-${filter}`}
+                aria-hidden="true"
+              />
+
+              <span
                 className={`light-leak light-leak-${filter}`}
                 aria-hidden="true"
               />
@@ -751,6 +750,14 @@ export default function PhotoStrip({
                   <img
                     src={photos[0]}
                     alt=""
+                    style={{
+                      filter: getFilterStyle(f.id),
+                    }}
+                  />
+
+                  <span
+                    className={`photo-filter-overlay filter-overlay-${f.id}`}
+                    aria-hidden="true"
                   />
 
                 </span>

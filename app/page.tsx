@@ -15,13 +15,8 @@ import BoothSetup from "../components/BoothSetup";
 import PhotoStrip from "../components/PhotoStrip";
 import Developing from "../components/Developing";
 
-import { getFilterStyle } from "../lib/filters";
+import { getFilterStyle, type Filter } from "../lib/filters";
 
-type Filter =
-  | "classic"
-  | "cherry"
-  | "vintage"
-  | "dream";
 
 type Stage =
   | "landing"
@@ -97,6 +92,31 @@ const filters: {
     id: "dream",
     label: "DREAM",
     className: "filter-dream",
+  },
+  {
+    id: "sunbeam",
+    label: "SUNBEAM",
+    className: "filter-sunbeam",
+  },
+  {
+    id: "hibiscus",
+    label: "HIBISCUS",
+    className: "filter-hibiscus",
+  },
+  {
+    id: "dusk",
+    label: "DUSK",
+    className: "filter-dusk",
+  },
+  {
+    id: "sunset",
+    label: "SUNSET",
+    className: "filter-sunset",
+  },
+  {
+    id: "midnight",
+    label: "MIDNIGHT",
+    className: "filter-midnight",
   },
 ];
 
@@ -710,6 +730,31 @@ export default function Home() {
           if (filter === "dream") {
             leakColor =
               "200, 130, 255";
+          }
+
+          if (filter === "sunbeam") {
+            leakColor =
+              "255, 220, 140";
+          }
+
+          if (filter === "hibiscus") {
+            leakColor =
+              "255, 60, 130";
+          }
+
+          if (filter === "dusk") {
+            leakColor =
+              "255, 160, 90";
+          }
+
+          if (filter === "sunset") {
+            leakColor =
+              "255, 110, 20";
+          }
+
+          if (filter === "midnight") {
+            leakColor =
+              "110, 80, 255";
           }
 
           const leak =
