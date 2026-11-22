@@ -133,7 +133,7 @@ export default function Landing({ onEnter, onStart }: LandingProps) {
         {/* ================= HERO SECTION ================= */}
         <section className="hero-section">
           <div className="hero-copy">
-            <div className="hero-doodle doodle-rays">
+            <div className="hero-doodle doodle-rays doodle-desktop-only">
               <svg viewBox="0 0 80 70" aria-hidden="true">
                 <path
                   d="M18 48 L10 18 L24 25 L31 8 L39 27 L54 18 L49 51"
@@ -146,7 +146,7 @@ export default function Landing({ onEnter, onStart }: LandingProps) {
               </svg>
             </div>
 
-            <div className="hero-doodle doodle-title-bow">
+            <div className="hero-doodle doodle-title-bow doodle-desktop-only">
               <svg viewBox="0 0 90 70" aria-hidden="true">
                 <path
                   d="M45 30 C28 4 12 8 15 25 C18 40 34 38 45 30 C56 38 72 40 75 25 C78 8 62 4 45 30 M45 30 L45 58"

@@ -7357,15 +7357,28 @@ html,
 body {
   background: var(--s-bg) !important;
   color: var(--s-text) !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 .app-shell {
   background: var(--s-bg) !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
 }
 
 .screen {
   background: transparent;
   color: var(--s-text);
+  box-sizing: border-box !important;
 }
 
 /* =========================================================
@@ -7378,7 +7391,9 @@ html {
 .landing {
   background: var(--s-bg) !important;
   color: var(--s-text) !important;
+  max-width: 100% !important;
   overflow-x: hidden !important;
+  box-sizing: border-box !important;
 }
 
 .landing.screen {
@@ -7387,6 +7402,15 @@ html {
   padding: 0 0 40px !important;
   min-height: 100vh !important;
   margin: 0 !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.landing-main {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
 }
 
 /* Refinement 1: Navbar Readability & Sizing */
@@ -7665,55 +7689,417 @@ html {
   }
 }
 
-@media (max-width: 767px) and (min-width: 480px) {
+/* =========================================================
+   MOBILE RESPONSIVENESS FIXES (<= 768px, <= 640px, <= 480px)
+   Eliminates all horizontal overflow, right-edge clipping,
+   and ensures 100% viewport fit for 360px-430px screens.
+   ========================================================= */
+
+@media (max-width: 768px) {
+  /* 1. Global Container Safeguards */
+  html,
+  body,
+  .app-shell,
+  .landing,
+  .landing.screen,
+  .landing-main,
+  .hero-section,
+  .scrapbook-section,
+  .site-footer {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. Mobile Navbar */
+  .site-navbar {
+    width: calc(100% - 24px) !important;
+    max-width: 100% !important;
+    margin: 12px auto !important;
+    padding: 10px 14px !important;
+    height: auto !important;
+    min-height: 52px !important;
+    box-sizing: border-box !important;
+    gap: 8px !important;
+    border-radius: 999px !important;
+  }
+
+  .site-logo {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .site-logo span {
+    font-size: 18px !important;
+    white-space: nowrap !important;
+  }
+
+  .site-logo strong {
+    font-size: 16px !important;
+    letter-spacing: -0.2px !important;
+    white-space: nowrap !important;
+  }
+
+  .nav-links {
+    gap: 6px !important;
+  }
+
+  .nav-links a {
+    font-size: 13px !important;
+    padding: 6px 10px !important;
+  }
+
+  .landing .nav-booth-button {
+    padding: 8px 14px !important;
+    font-size: 15.5px !important;
+    height: 38px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    gap: 4px !important;
+  }
+
+  /* 3. Mobile Hero Section */
   .hero-section {
-    grid-template-columns: 1fr !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 24px 16px 32px !important;
     text-align: center !important;
+    gap: 20px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
   }
+
   .hero-copy {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
     text-align: center !important;
-    padding-left: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
   }
+
+  .landing .hero-title {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    text-align: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+
+  .landing .hero-eyebrow {
+    font-size: 11px !important;
+    letter-spacing: 1px !important;
+    margin: 0 auto 12px !important;
+    max-width: 100% !important;
+  }
+
+  .landing .hero-internet {
+    font-size: clamp(2.3rem, 11vw, 3.6rem) !important;
+    line-height: 1.05 !important;
+    letter-spacing: -1.5px !important;
+    word-break: break-word !important;
+    margin: 0 auto !important;
+  }
+
+  .landing .hero-photobooth {
+    font-size: clamp(2.2rem, 10.5vw, 3.4rem) !important;
+    line-height: 1.05 !important;
+    letter-spacing: -1.5px !important;
+    word-break: break-word !important;
+    margin: 0 auto !important;
+  }
+
+  .landing .hero-tagline {
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+    margin: 12px auto 0 !important;
+    max-width: 100% !important;
+  }
+
+  .landing .hero-underline {
+    width: 60% !important;
+    max-width: 180px !important;
+    margin: 12px auto !important;
+    height: 4px !important;
+  }
+
+  .landing .hero-description {
+    max-width: 100% !important;
+    font-size: 0.95rem !important;
+    line-height: 1.55 !important;
+    margin: 14px auto 0 !important;
+    padding: 0 4px !important;
+  }
+
   .hero-button-row {
+    width: 100% !important;
+    max-width: 100% !important;
+    justify-content: center !important;
+    margin-top: 20px !important;
+  }
+
+  .landing .hero-open-button {
+    width: 100% !important;
+    max-width: 280px !important;
+    min-width: 0 !important;
+    height: 56px !important;
+    padding: 0 24px !important;
+    font-size: 21px !important;
+    margin: 0 auto !important;
+  }
+
+  /* Hide floating / poke-out doodles on mobile */
+  .hero-doodle,
+  .doodle-rays,
+  .doodle-title-bow,
+  .doodle-swirl,
+  .doodle-accent,
+  .scene-doodle,
+  .doodle-desktop-only {
+    display: none !important;
+  }
+
+  /* Scale hero camera/polaroid graphic cleanly */
+  .photobooth-scene-container {
+    width: 85% !important;
+    max-width: 280px !important;
+    height: 290px !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 24px auto 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .photobooth-scene {
+    width: 642px !important;
+    height: 742px !important;
+    flex-shrink: 0 !important;
+    transform-origin: center center !important;
+    transform: scale(0.40) !important;
+    margin: 0 auto !important;
+  }
+
+  /* 4. Sections & Cards */
+  .scrapbook-section {
+    width: calc(100% - 32px) !important;
+    max-width: 100% !important;
+    margin: 40px auto !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+  }
+
+  .section-header {
+    margin-bottom: 24px !important;
+    padding: 0 4px !important;
+  }
+
+  .section-title {
+    font-size: clamp(24px, 7vw, 32px) !important;
+  }
+
+  .section-subtitle {
+    font-size: 14px !important;
+    padding: 0 4px !important;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+    width: 100% !important;
+  }
+
+  .feature-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 24px 20px !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .guide-steps-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    width: 100% !important;
+  }
+
+  .guide-step-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 22px 18px !important;
+    box-sizing: border-box !important;
+  }
+
+  .about-diary-container,
+  .diary-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .diary-card {
+    padding: 26px 18px 22px !important;
+    border-radius: 18px !important;
+  }
+
+  .diary-heading {
+    font-size: clamp(24px, 6.5vw, 30px) !important;
+  }
+
+  .diary-body p {
+    font-size: 14px !important;
+  }
+
+  .diary-footer {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 10px !important;
+  }
+
+  .thank-you-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 34px 18px !important;
+    box-sizing: border-box !important;
+    border-radius: 20px !important;
+  }
+
+  .thank-you-title {
+    font-size: clamp(24px, 6.5vw, 32px) !important;
+  }
+
+  .thank-you-subtitle {
+    font-size: 14px !important;
+    margin-bottom: 22px !important;
+  }
+
+  .thank-you-button {
+    width: 100% !important;
+    max-width: 260px !important;
+    padding: 14px 24px !important;
+    font-size: 20px !important;
+  }
+
+  /* 5. Mobile Footer */
+  .site-footer {
+    padding: 10px 16px 36px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  .footer-scrapbook-card {
+    padding: 24px 18px 18px !important;
+    border-radius: 20px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .footer-columns {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+    text-align: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .footer-col-brand,
+  .footer-col-nav,
+  .footer-col-extra {
+    align-items: center !important;
+    text-align: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .footer-tagline {
+    margin: 8px auto 0 !important;
+    max-width: 100% !important;
+  }
+
+  .footer-nav-links {
     justify-content: center !important;
   }
-  .hero-eyebrow,
-  .hero-tagline,
-  .hero-description,
-  .hero-underline,
-  .hero-open-button {
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
-  .photobooth-scene {
-    transform: scale(0.52) !important;
-    margin: -140px auto -165px !important;
+
+  .footer-postage-stamp {
+    max-width: 100% !important;
   }
 }
 
-@media (max-width: 479px) {
+/* Extra Compact Phones (<= 640px): hide middle navbar links */
+@media (max-width: 640px) {
+  .site-navbar .nav-links {
+    display: none !important;
+  }
+}
+
+/* Small Phones (<= 480px / 360px-430px) */
+@media (max-width: 480px) {
+  .site-navbar {
+    width: calc(100% - 20px) !important;
+    padding: 8px 12px !important;
+  }
+
+  .site-logo span {
+    font-size: 17px !important;
+  }
+
+  .site-logo strong {
+    font-size: 15px !important;
+  }
+
+  .landing .nav-booth-button {
+    padding: 7px 12px !important;
+    font-size: 14.5px !important;
+    height: 36px !important;
+  }
+
   .hero-section {
-    grid-template-columns: 1fr !important;
-    text-align: center !important;
+    padding: 18px 12px 24px !important;
   }
-  .hero-copy {
-    text-align: center !important;
-    padding-left: 0 !important;
+
+  .photobooth-scene-container {
+    max-width: 260px !important;
+    height: 260px !important;
+    margin: 16px auto 0 !important;
   }
-  .hero-button-row {
-    justify-content: center !important;
-  }
-  .hero-eyebrow,
-  .hero-tagline,
-  .hero-description,
-  .hero-underline,
-  .hero-open-button {
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
+
   .photobooth-scene {
-    transform: scale(0.42) !important;
-    margin: -180px auto -205px !important;
+    transform: scale(0.35) !important;
+  }
+
+  .scrapbook-section {
+    width: calc(100% - 20px) !important;
+    margin: 32px auto !important;
+  }
+
+  .feature-card {
+    padding: 20px 16px !important;
+  }
+
+  .guide-step-card {
+    padding: 18px 14px !important;
+  }
+
+  .diary-card {
+    padding: 22px 14px 18px !important;
   }
 }
 
@@ -8332,19 +8718,37 @@ html {
 }
 
 @media (max-width: 768px) {
+  .site-footer {
+    padding: 10px 16px 36px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
   .footer-scrapbook-card {
-    padding: 28px 20px 18px !important;
-    border-radius: 22px !important;
+    padding: 24px 18px 18px !important;
+    border-radius: 20px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 
   .footer-columns {
     grid-template-columns: 1fr !important;
-    gap: 20px !important;
+    gap: 18px !important;
     text-align: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
-  .footer-col-brand .footer-brand-title {
+  .footer-col-brand,
+  .footer-col-nav,
+  .footer-col-extra {
     align-items: center !important;
+    text-align: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
   .footer-tagline {
@@ -8352,16 +8756,12 @@ html {
     max-width: 100% !important;
   }
 
-  .footer-col-nav {
-    align-items: center !important;
-  }
-
   .footer-nav-links {
     justify-content: center !important;
   }
 
-  .footer-col-extra {
-    align-items: center !important;
+  .footer-postage-stamp {
+    max-width: 100% !important;
   }
 }
 
