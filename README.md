@@ -1,159 +1,171 @@
-# The Internet Photobooth 📸
+# The Internet Photobooth (V2) 📸 ✨
 
-A customizable, browser-based photobooth that lets you capture memories, create personalized photostrips, apply filters, add stickers, and download your final creation as an image.
+A nostalgic, Pinterest-coded pastel scrapbook photobooth right in your browser. Capture memories with your webcam, apply curated aesthetic color-grading filters, decorate with custom stickers and washi tapes, and download your finished photostrip in high-res JPEG.
 
-## ✨ Features
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Try_Photobooth_V2-ff6e83?style=for-the-badge&logo=googlechrome&logoColor=white)](https://sayantani-aiml.github.io/internet-photobooth/)
 
-- 📷 Capture photos directly from your webcam
-- 🔢 Choose the number of photos
-- 🖼️ Multiple photostrip layouts
-- 🎨 Apply different photo filters
-- 🎀 Add and customize stickers
-- ✏️ Customize text and photostrip styling
-- 🎨 Choose from different paper/background colors
-- 🖱️ Drag and position stickers on the strip
-- 💾 Download the finished photostrip as a JPEG
-- ⚡ Runs entirely in the browser
-- 🔒 No account or backend required
+🌐 **Live Demo:** [https://sayantani-aiml.github.io/internet-photobooth/](https://sayantani-aiml.github.io/internet-photobooth/)
 
-## 🛠️ Built With
+---
 
-- **Next.js** — React framework
-- **TypeScript** — Type-safe development
-- **Tailwind CSS** — Styling
-- **Framer Motion** — Animations and transitions
-- **Web Camera API** — Webcam photo capture
-- **HTML Canvas** — Photostrip rendering and image generation
+## 🎀 What's New in V2?
+
+The **V2 Update** completely reimagines the experience into a cozy, tactile digital scrapbook:
+
+### 1. 🎨 Pinterest-Coded Pastel Scrapbook Aesthetic
+- Warm cream background (`#FDFBF7`), soft paper-white cards, dual angled pastel washi tapes, and delicate hand-drawn doodles.
+- Playful typography with **Shantell Sans**, **Caveat**, and **DM Mono**.
+- Immersive tactile transitions across all 5 stages: **Landing**, **Setup**, **Camera Booth**, **Developing Lab**, and **Result Customizer**.
+
+### 2. 🎞️ 9 Curated Aesthetic Film Filters
+Real-time live video and export grading with matching blend-mode tint overlays:
+- **Classic**: Timeless high-contrast black-and-white.
+- **Cherry**: Warm rose flush with gentle contrast.
+- **Vintage**: Sepia-rich nostalgic 70s disposable film.
+- **Dream**: Ethereal lavender glow with softened highlights.
+- **Sunbeam** *(New)*: Soft golden-hour glow with warm peach wash.
+- **Hibiscus** *(New)*: Moodier hibiscus pink with rich ruby shadows.
+- **Dusk** *(New)*: Matte amber-peach evening glow.
+- **Sunset** *(New)*: Sunset-lamp fiery amber-orange saturation.
+- **Midnight** *(New)*: Moody indigo-violet twilight tones.
+
+### 3. 📷 Smart Camera Booth
+- **Session Flexibility**: Choose between `2`, `3`, `4`, `5`, or `6` photos.
+- **Strip Layouts**: Classic Vertical Strip, 2×2 / 2×3 Grid, or Modern Horizontal Banner.
+- **↺ Retake Last Shot**: Reshoot any individual photo during the session without starting over.
+- **⇄ Flip Cam (Mobile-Only)**: Instant front ↔ back camera switching with automatic mirroring correction.
+- **Studio Controls**: Flash toggle, audio cue sounds, 1.0x–2.0x digital zoom, and composition grid lines.
+
+### 4. ✨ Magical Polaroid Developing Screen
+- Realistic instant printer slot with a miniature Polaroid sliding out as progress completes.
+- **Chemical Film Fade-In**: Photos start dark, blurry, and hazy, gradually developing into clear, bright, warm tones.
+- **"Tap / Shake to Develop"**: Interactive Polaroid wiggle animation and floating pastel sparkle bursts (`✦`, `♡`, `⋆`) that playfully nudge progress.
+- Rotating cozy status captions (*"warming up the film..."*, *"mixing pastel tones ✨"*, *"sprinkling scrapbook magic ♡"*).
+
+### 5. 🎀 Scrapbook Sticker Studio
+- **Built-in Stickers**: Ribbons, bows, daisies, cherries, hearts, stars, and butterflies.
+- **Custom PNG Upload & Clipboard Paste (`Ctrl+V` / `Cmd+V`)**: Paste or upload any image directly onto the strip.
+- **Client-Side Background Removal**: Instant zero-dependency canvas background removal converts white/solid backgrounds into transparent stickers.
+- **Canva-Style Diagonal Corner Resizing**: Pull the bottom-right corner handle diagonally in/out with smooth live scaling.
+- Drag, reposition, rotate, resize, and delete (`×`) any sticker freely.
+
+### 6. 🔒 100% Private & Browser-Only
+- All webcam capture, sticker processing, filter grading, and export happen **locally in your browser**.
+- Zero images are ever uploaded to any server or external API.
+- Instant high-resolution JPEG download via `html-to-image`.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework**: [Next.js](https://nextjs.org/) (Static Export for GitHub Pages)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Animation**: [Framer Motion](https://www.framer-motion.com/)
+- **Icons**: [Lucide React](https://lucide.dev/)
+- **Export Engine**: `html-to-image` (High-DPI client-side rendering)
+- **Styling**: Vanilla CSS with custom properties & Google Web Fonts (Space Grotesk, Shantell Sans, Caveat, Baloo 2, DM Mono, Playfair Display)
+
+---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-Make sure you have **Node.js** and **npm** installed.
+Make sure you have **Node.js** (v18+) and **npm** installed on your machine.
 
 ### Installation
 
-Clone the repository:
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/sayantani-aiml/internet-photobooth.git
+   ```
 
-```bash
-git clone https://github.com/sayantani-aiml/internet-photobooth.git
-```
+2. Navigate into the project folder:
+   ```bash
+   cd internet-photobooth
+   ```
 
-Navigate into the project:
+3. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-```bash
-cd internet-photobooth
-```
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
 
-Install dependencies:
+5. Open [http://localhost:3000](http://localhost:3000) in your browser and allow webcam permissions when prompted! 📷
 
-```bash
-npm install
-```
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-Then open:
-
-```text
-http://localhost:3000
-```
-
-Allow camera access when prompted. 📷
-
-## 🌐 Live Demo
-
-Try the photobooth here:
-
-**https://sayantani-aiml.github.io/internet-photobooth/**
-
-> Camera access may require a secure connection such as HTTPS.
+---
 
 ## 📸 How It Works
 
-1. Choose how many photos you want to take.
-2. Select your preferred photostrip layout.
-3. Allow access to your webcam.
-4. Capture your photos.
-5. Choose a filter and customize your strip.
-6. Add stickers and personalize your design.
-7. Download your finished photostrip as a JPEG.
-8. Keep the memory. 💗
+1. **Step into the Booth**: Click **Open Booth** from the scrapbook landing page.
+2. **Customize Setup**: Pick your photo count (`2`–`6`) and layout format (`Classic`, `Grid`, or `Horizontal`).
+3. **Strike a Pose**: Use the countdown timer, composition grid, and retake tool to capture your best angles.
+4. **Watch It Develop**: Enjoy the Polaroid chemical reveal or tap/shake the Polaroid to develop faster!
+5. **Style & Decorate**: Swap filters, choose paper borders, paste custom stickers (`Ctrl+V`), and write your memory caption.
+6. **Save Your Memory**: Click **Download Strip** for a high-res JPEG photostrip ready to print or share. 💗
+
+---
 
 ## 📁 Project Structure
 
 ```text
 internet-photobooth/
-│
 ├── app/
-│   └── page.tsx
+│   ├── globals.css         # Unified V2 scrapbook design system & animations
+│   ├── layout.tsx          # Root layout with fonts & metadata
+│   └── page.tsx            # Main state machine & stage orchestrator
 │
 ├── components/
-│   ├── BoothSetup.tsx
-│   ├── CameraBooth.tsx
-│   ├── Developing.tsx
-│   ├── Landing.tsx
-│   ├── PhotoCountSelector.tsx
-│   ├── PhotoStrip.tsx
-│   ├── StickerEditor.tsx
-│   └── StripCustomizer.tsx
+│   ├── Landing.tsx         # Pinterest-coded hero, features, guide & about
+│   ├── BoothSetup.tsx      # Photo count & layout configuration card
+│   ├── CameraBooth.tsx     # Viewfinder, countdown, retake & mobile camera switch
+│   ├── Developing.tsx      # Animated Polaroid slide-out & shake interaction
+│   ├── PhotoStrip.tsx      # Rendered strip with filters, washi & export logic
+│   ├── StickerEditor.tsx   # Canvas drag, corner resize, paste & background removal
+│   └── StripCustomizer.tsx # Frame styles, background colors & font options
 │
 ├── lib/
-│   └── filters.ts
+│   ├── filters.ts          # 9 aesthetic filter CSS grading presets
+│   └── removeStickerBg.ts  # Zero-dependency client-side canvas bg remover
 │
 ├── public/
-│   └── textures/
+│   └── textures/           # Film grain & paper textures
 │
+├── next.config.ts          # Static export & GitHub Pages basePath configuration
 ├── package.json
-├── next.config.ts
 └── README.md
 ```
 
-## 🔐 Privacy
+---
 
-The photobooth is designed to work directly in the browser.
+## 🔐 Privacy by Design
 
-- 📷 Photos are captured using the user's camera.
-- 💻 Photos are processed locally in the browser.
-- ☁️ No backend or account is required.
-- 💾 The final photostrip is generated and downloaded locally.
+The Internet Photobooth is strictly client-side:
+- 📷 Photos are captured directly from your local MediaStream.
+- 💻 Filters, stickers, and image processing run on local HTML5 Canvas.
+- ☁️ No backend, no cookies, no tracking, and no external photo uploads.
+- 💾 Strips are generated directly in browser memory and saved to your Downloads folder.
 
-## 🔮 Future Improvements
-
-Some ideas for future versions:
-
-- 🎵 Optional sound effects
-- ✨ More filters and visual effects
-- 🎀 More sticker packs
-- 🖼️ More photostrip templates
-- 📱 Better mobile experience
-- 🎞️ GIF/photo animation support
-- 💗 More customization options
-- 📤 Easy sharing to social media
+---
 
 ## 🤝 Contributing
 
-This project is open for improvements and experimentation.
+Contributions, issues, and feature suggestions are always welcome! Feel free to fork the repository, make your changes, and submit a pull request.
 
-If you have an idea for a new feature or improvement:
-
-1. Fork the repository.
-2. Create a new branch.
-3. Make your changes.
-4. Commit your changes.
-5. Open a pull request.
+---
 
 ## 👩‍💻 Author
 
 **Sayantani Das**
+- GitHub: [@sayantani-aiml](https://github.com/sayantani-aiml)
+- Project Repository: [internet-photobooth](https://github.com/sayantani-aiml/internet-photobooth)
 
-GitHub:  
-https://github.com/sayantani-aiml
+---
 
 ## 📄 License
 
-This project is created for learning, experimentation, and personal use.
+This project is open-source and created for learning, experimentation, and personal creative use.
