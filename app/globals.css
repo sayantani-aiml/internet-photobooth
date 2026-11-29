@@ -10826,6 +10826,56 @@ html {
   box-shadow: 0 4px 12px rgba(226, 116, 172, 0.35) !important;
 }
 
+/* ---- STICKER ROTATE HANDLE (V2 PASTEL STEM HANDLE) ---- */
+.sticker-rotate-handle {
+  position: absolute !important;
+  top: -30px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 50% !important;
+  background: var(--s-paper) !important;
+  border: 1.5px solid var(--s-border) !important;
+  color: var(--s-pink) !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: grab !important;
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  z-index: 220 !important;
+  box-sizing: border-box !important;
+  font-size: 13px !important;
+  font-weight: bold !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.sticker-rotate-handle::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 100% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 1.5px !important;
+  height: 10px !important;
+  background: #E274AC !important;
+  pointer-events: none !important;
+}
+
+.sticker-rotate-handle:hover,
+.sticker-rotate-handle:active {
+  background: #FFE8ED !important;
+  border-color: var(--s-pink) !important;
+  transform: translateX(-50%) scale(1.15) !important;
+  box-shadow: 0 4px 12px rgba(226, 116, 172, 0.35) !important;
+  cursor: grabbing !important;
+}
+
 .sticker-delete-button {
   transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
 }
@@ -10838,11 +10888,18 @@ html {
 }
 
 /* =========================================================
-   MILESTONE 11 — 5 NEW PINTEREST-CODED AESTHETIC FILTERS
-   sunbeam, hibiscus, dusk, sunset, midnight
+   NORMAL FILTER & 5 NEW PINTEREST-CODED AESTHETIC FILTERS
+   normal, sunbeam, hibiscus, dusk, sunset, midnight
    ========================================================= */
 
 /* Filter CSS grading rules */
+.filter-normal,
+.camera-filter-preview.filter-normal .camera-filter-video,
+.camera-filter-video.filter-normal,
+.camera-video.filter-normal {
+  filter: none !important;
+}
+
 .filter-sunbeam,
 .camera-filter-preview.filter-sunbeam .camera-filter-video,
 .camera-filter-video.filter-sunbeam,
@@ -10893,6 +10950,24 @@ html {
   pointer-events: none !important;
   border-radius: inherit !important;
   z-index: 1 !important;
+}
+
+.view-filter.filter-normal,
+.photo-filter-overlay.filter-overlay-normal,
+.camera-filter-overlay.filter-normal {
+  background: transparent !important;
+  opacity: 0 !important;
+  display: none !important;
+}
+
+.light-leak.light-leak-normal,
+.light-leak-normal {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+.camera-filter-preview.filter-normal .filter-preview-shine {
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.12), transparent 50%) !important;
 }
 
 .view-filter.filter-classic,

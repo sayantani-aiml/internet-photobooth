@@ -74,6 +74,11 @@ const filters: {
   className: string;
 }[] = [
   {
+    id: "normal",
+    label: "Normal",
+    className: "filter-normal",
+  },
+  {
     id: "classic",
     label: "CLASSIC",
     className: "filter-classic",
@@ -156,7 +161,7 @@ export default function Home() {
     useState<StripLayout>("classic");
 
   const [filter, setFilter] =
-    useState<Filter>("classic");
+    useState<Filter>("normal");
 
   const [countdown, setCountdown] =
     useState<number | null>(null);
@@ -224,21 +229,29 @@ export default function Home() {
       setError("");
 
       try {
-        const stream =
-          await navigator.mediaDevices.getUserMedia(
-            {
-              video: {
-                facingMode: "user",
-                width: {
-                  ideal: 1280,
-                },
-                height: {
-                  ideal: 960,
-                },
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: "user",
+              width: {
+                ideal: 1920,
               },
-              audio: false,
-            }
-          );
+              height: {
+                ideal: 1080,
+              },
+            },
+            audio: false,
+          });
+        } catch (hdErr) {
+          console.warn("HD video constraints failed, trying basic fallback:", hdErr);
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: "user",
+            },
+            audio: false,
+          });
+        }
 
         streamRef.current = stream;
 
@@ -294,10 +307,10 @@ export default function Home() {
       }
 
       const width =
-        video.videoWidth || 1280;
+        video.videoWidth || 1920;
 
       const height =
-        video.videoHeight || 960;
+        video.videoHeight || 1080;
 
       canvas.width = width;
       canvas.height = height;
@@ -308,6 +321,9 @@ export default function Home() {
       if (!ctx) {
         return null;
       }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
 
       // Mirror the front-facing camera
       ctx.save();
@@ -327,7 +343,7 @@ export default function Home() {
 
       return canvas.toDataURL(
         "image/jpeg",
-        0.92
+        0.96
       );
     }, []);
 
@@ -522,7 +538,7 @@ export default function Home() {
       (item) =>
         item.id === filter
     )?.className ??
-    "filter-classic";
+    "filter-normal";
 
   // =========================
   // DOWNLOAD PHOTO STRIP
@@ -713,7 +729,7 @@ export default function Home() {
         ctx.restore();
 
         // Light leak
-        if (filter !== "classic") {
+        if (filter !== "classic" && filter !== "normal") {
           ctx.save();
 
           ctx.globalCompositeOperation =
@@ -830,7 +846,7 @@ export default function Home() {
       link.href =
         canvas.toDataURL(
           "image/jpeg",
-          0.94
+          0.96
         );
 
       link.click();
@@ -847,7 +863,7 @@ export default function Home() {
 
     setMemory("");
 
-    setFilter("classic");
+    setFilter("normal");
 
     setDevelopProgress(0);
 

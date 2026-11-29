@@ -234,15 +234,26 @@ export default function CameraBooth({
         currentStream.getTracks().forEach((track) => track.stop());
       }
 
-      // 2. Request new stream with next facingMode
-      const newStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: nextMode },
-          width: { ideal: 1280 },
-          height: { ideal: 960 },
-        },
-        audio: false,
-      });
+      // 2. Request new stream with next facingMode in HD with graceful fallback
+      let newStream: MediaStream;
+      try {
+        newStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: nextMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+          },
+          audio: false,
+        });
+      } catch (hdErr) {
+        console.warn("HD getUserMedia failed, falling back to basic facingMode:", hdErr);
+        newStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: nextMode },
+          },
+          audio: false,
+        });
+      }
 
       // 3. Attach and play
       video.srcObject = newStream;
@@ -252,14 +263,24 @@ export default function CameraBooth({
       console.warn("Could not switch camera facingMode:", err);
       // Fallback: attempt to restore previous camera
       try {
-        const fallbackStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: facingMode },
-            width: { ideal: 1280 },
-            height: { ideal: 960 },
-          },
-          audio: false,
-        });
+        let fallbackStream: MediaStream;
+        try {
+          fallbackStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: facingMode },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+            },
+            audio: false,
+          });
+        } catch {
+          fallbackStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: facingMode },
+            },
+            audio: false,
+          });
+        }
         video.srcObject = fallbackStream;
         await video.play();
       } catch (fallbackErr) {

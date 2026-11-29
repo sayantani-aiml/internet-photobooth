@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 
 export type StickerType =
@@ -30,6 +30,7 @@ export type Sticker = {
   x: number;
   y: number;
   size: number;
+  rotation?: number;
 };
 
 type StickerEditorProps = {
@@ -51,6 +52,11 @@ type StickerEditorProps = {
     size: number
   ) => void;
 
+  onRotate?: (
+    id: number,
+    rotation: number
+  ) => void;
+
   onDelete: (id: number) => void;
 
   isExporting?: boolean;
@@ -63,6 +69,7 @@ export default function StickerEditor({
   onSelect,
   onMove,
   onResize,
+  onRotate,
   onDelete,
   isExporting = false,
 }: StickerEditorProps) {
@@ -80,12 +87,30 @@ export default function StickerEditor({
     startSize: number;
   } | null>(null);
 
+  const rotatingRef = useRef<{
+    id: number;
+    startAngle: number;
+    startRotation: number;
+    centerX: number;
+    centerY: number;
+  } | null>(null);
+
+  const rotateCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rotateCleanupRef.current) {
+        rotateCleanupRef.current();
+      }
+    };
+  }, []);
+
   const handlePointerDown = (
     event: React.PointerEvent<HTMLDivElement>,
     sticker: Sticker
   ) => {
-    // If resizing is active, do not initiate move
-    if (resizingRef.current) return;
+    // If resizing or rotating is active, do not initiate move
+    if (resizingRef.current || rotatingRef.current) return;
 
     event.stopPropagation();
 
@@ -218,6 +243,83 @@ export default function StickerEditor({
     }
   };
 
+  /* --------------------------------
+     ROTATE HANDLE POINTER HANDLERS
+  -------------------------------- */
+
+  const handleRotatePointerDown = (
+    event: React.PointerEvent<HTMLDivElement>,
+    sticker: Sticker
+  ) => {
+    event.stopPropagation();
+    event.preventDefault();
+    onSelect(sticker.id);
+
+    const parent = event.currentTarget.parentElement;
+    if (!parent) return;
+
+    const rect = parent.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const startPointerAngle =
+      Math.atan2(event.clientY - centerY, event.clientX - centerX) *
+      (180 / Math.PI);
+    const startRotation = sticker.rotation ?? 0;
+
+    rotatingRef.current = {
+      id: sticker.id,
+      startAngle: startPointerAngle,
+      startRotation,
+      centerX,
+      centerY,
+    };
+
+    if (rotateCleanupRef.current) {
+      rotateCleanupRef.current();
+    }
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!rotatingRef.current || rotatingRef.current.id !== sticker.id) {
+        return;
+      }
+      e.stopPropagation();
+
+      const { centerX: cx, centerY: cy, startAngle, startRotation: sr } =
+        rotatingRef.current;
+      const currentPointerAngle =
+        Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+      const delta = currentPointerAngle - startAngle;
+      let newRotation = Math.round((sr + delta) % 360);
+      if (newRotation < 0) newRotation += 360;
+
+      if (onRotate) {
+        onRotate(sticker.id, newRotation);
+      }
+    };
+
+    const handlePointerUp = (e: PointerEvent) => {
+      e.stopPropagation();
+      if (rotateCleanupRef.current) {
+        rotateCleanupRef.current();
+      }
+    };
+
+    const cleanup = () => {
+      rotatingRef.current = null;
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+      rotateCleanupRef.current = null;
+    };
+
+    rotateCleanupRef.current = cleanup;
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+  };
+
   return (
     <>
       {stickers.map((sticker) => {
@@ -227,6 +329,7 @@ export default function StickerEditor({
         return (
           <div
             key={sticker.id}
+            className="placed-sticker"
             onPointerDown={(event) =>
               handlePointerDown(event, sticker)
             }
@@ -243,7 +346,7 @@ export default function StickerEditor({
               position: "absolute",
               left: `${sticker.x}%`,
               top: `${sticker.y}%`,
-              transform: "translate(-50%, -50%)",
+              transform: `translate(-50%, -50%) rotate(${sticker.rotation ?? 0}deg)`,
               fontSize: `${sticker.size}px`,
               lineHeight: 1,
               zIndex: selected ? 100 : 20,
@@ -255,7 +358,7 @@ export default function StickerEditor({
                 ? "2px dashed #E274AC"
                 : "none",
               outlineOffset: "6px",
-              willChange: "left, top",
+              willChange: "left, top, transform",
             }}
           >
             {sticker.imageUrl ? (
@@ -277,6 +380,20 @@ export default function StickerEditor({
 
             {showControls && (
               <>
+                {/* Rotate Handle (top-center with tiny stem) */}
+                <div
+                  className="sticker-rotate-handle"
+                  data-export-ignore="true"
+                  onPointerDown={(event) =>
+                    handleRotatePointerDown(event, sticker)
+                  }
+                  role="button"
+                  aria-label="Rotate sticker"
+                  title="Drag to rotate sticker"
+                >
+                  ↻
+                </div>
+
                 {/* Delete Button (top-right) */}
                 <button
                   type="button"

@@ -1,4 +1,5 @@
 export type Filter =
+  | "normal"
   | "classic"
   | "cherry"
   | "vintage"
@@ -11,6 +12,9 @@ export type Filter =
 
 export function getFilterStyle(filter: Filter): string {
   switch (filter) {
+    case "normal":
+      return "none";
+
     case "classic":
       return "grayscale(1) contrast(1.18) brightness(1.03)";
 

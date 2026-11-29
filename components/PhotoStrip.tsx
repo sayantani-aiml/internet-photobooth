@@ -92,6 +92,7 @@ type Sticker = {
   x: number;
   y: number;
   size: number;
+  rotation?: number;
 };
 
 /* --------------------------------
@@ -294,6 +295,7 @@ export default function PhotoStrip({
       y: 15 + (nextStickerId * 11) % 65,
 
       size: 30,
+      rotation: 0,
     };
 
     setStickers((current) => [
@@ -335,6 +337,7 @@ export default function PhotoStrip({
       x: 50,
       y: 50,
       size: 48,
+      rotation: 0,
     };
 
     setStickers((current) => [
@@ -494,6 +497,58 @@ export default function PhotoStrip({
   
 
   /* --------------------------------
+     UPDATE STICKER ROTATION
+  -------------------------------- */
+
+  const updateStickerRotationById = (
+    id: number,
+    rotation: number
+  ) => {
+    setStickers((current) =>
+      current.map((sticker) =>
+        sticker.id === id
+          ? {
+              ...sticker,
+              rotation,
+            }
+          : sticker
+      )
+    );
+  };
+
+  /* --------------------------------
+     CLICK OUTSIDE TO DESELECT STICKER
+  -------------------------------- */
+
+  useEffect(() => {
+    const handlePointerDownOutside = (event: PointerEvent) => {
+      if (selectedStickerId === null) return;
+
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+
+      if (
+        target.closest(".placed-sticker") ||
+        target.closest(".sticker-controls") ||
+        target.closest(".sticker-resize-handle") ||
+        target.closest(".sticker-rotate-handle") ||
+        target.closest(".sticker-delete-button") ||
+        target.closest(".custom-sticker-upload-row") ||
+        target.closest(".decoration-row")
+      ) {
+        return;
+      }
+
+      setSelectedStickerId(null);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDownOutside);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDownOutside);
+    };
+  }, [selectedStickerId]);
+
+  /* --------------------------------
      CURRENT SELECTED STICKER
   -------------------------------- */
 
@@ -512,7 +567,6 @@ export default function PhotoStrip({
 
     try {
       setIsExporting(true);
-      const prevSelected = selectedStickerId;
       setSelectedStickerId(null);
 
       // Wait a tick for React to re-render without selection controls
@@ -522,8 +576,8 @@ export default function PhotoStrip({
       const dataUrl = await toJpeg(
         stripRef.current,
         {
-          quality: 0.95,
-          pixelRatio: 2,
+          quality: 0.96,
+          pixelRatio: Math.max(window.devicePixelRatio || 2, 2),
           cacheBust: true,
           backgroundColor:
             customColor || "#f5eee1",
@@ -532,6 +586,7 @@ export default function PhotoStrip({
               domNode.classList &&
               (domNode.classList.contains("sticker-delete-button") ||
                domNode.classList.contains("sticker-resize-handle") ||
+               domNode.classList.contains("sticker-rotate-handle") ||
                domNode.getAttribute?.("data-export-ignore") === "true")
             ) {
               return false;
@@ -553,10 +608,6 @@ export default function PhotoStrip({
 
       link.href = dataUrl;
       link.click();
-
-      if (prevSelected !== null) {
-        setSelectedStickerId(prevSelected);
-      }
     } catch (error) {
       console.error(
         "Failed to download strip:",
@@ -611,6 +662,12 @@ export default function PhotoStrip({
         style={{
           backgroundColor:
             customColor,
+        }}
+
+        onPointerDown={(e) => {
+          if (e.target === stripRef.current) {
+            setSelectedStickerId(null);
+          }
         }}
 
         initial={{
@@ -709,6 +766,7 @@ export default function PhotoStrip({
         onSelect={selectSticker}
         onMove={updateStickerPosition}
         onResize={updateStickerSizeById}
+        onRotate={updateStickerRotationById}
         onDelete={deleteSticker}
         isExporting={isExporting}
       />
