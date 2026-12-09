@@ -3,6 +3,12 @@ import { toJpeg } from "html-to-image";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { getFilterStyle, type Filter } from "../lib/filters";
+import {
+  LIGHT_STREAK_OPTIONS,
+  type LightStreakPosition,
+  isVintageFilter,
+  renderFilteredPhoto,
+} from "../lib/vintageFilters";
 import { removeStickerBg } from "../lib/removeStickerBg";
 import StripCustomizer from "./StripCustomizer";
 import StickerEditor from "./StickerEditor";
@@ -106,11 +112,14 @@ type PhotoStripProps = {
   filters: FilterOption[];
   filteredClass: string;
 
+  lightStreakPosition: LightStreakPosition;
+  onSelectLightStreak: (pos: LightStreakPosition) => void;
+  lightStreakIntensity: number;
+  setLightStreakIntensity: Dispatch<SetStateAction<number>>;
+
   memory: string;
 
-  setFilter: Dispatch<
-    SetStateAction<Filter>
-  >;
+  setFilter: (filter: Filter) => void;
 
   setMemory: Dispatch<
     SetStateAction<string>
@@ -213,6 +222,11 @@ export default function PhotoStrip({
   filters,
   filteredClass,
 
+  lightStreakPosition,
+  onSelectLightStreak,
+  lightStreakIntensity,
+  setLightStreakIntensity,
+
   memory,
   setFilter,
   setMemory,
@@ -247,6 +261,38 @@ export default function PhotoStrip({
   onDownload,
   onReset,
 }: PhotoStripProps) {
+  const [renderedPhotos, setRenderedPhotos] = useState<string[]>(photos);
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void Promise.all(
+        photos.map((rawUrl, frameIndex) =>
+          renderFilteredPhoto(rawUrl, {
+            filter,
+            streakPosition: lightStreakPosition,
+            streakIntensity: lightStreakIntensity,
+            frameIndex,
+          })
+        )
+      )
+        .then((results) => {
+          if (!cancelled) {
+            setRenderedPhotos(results);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setRenderedPhotos(photos);
+          }
+        });
+    }, 40);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [photos, filter, lightStreakPosition, lightStreakIntensity]);
 
   const stripRef =
     useRef<HTMLDivElement>(null);
@@ -691,45 +737,51 @@ export default function PhotoStrip({
         {/* PHOTOS */}
 
         {photos.map(
-          (photo, i) => (
-            <div
-              className={`strip-photo ${filteredClass}`}
-              key={`${photo}-${i}`}
-            >
+          (photo, i) => {
+            const skipCssOverlays =
+              isVintageFilter(filter) || filter === "normal";
 
-              <img
-                src={photo}
-                alt={`Photobooth shot ${i + 1}`}
-                style={{
-                  filter:
-                    getFilterStyle(
-                      filter
-                    ),
-                }}
-              />
+            return (
+              <div
+                className={`strip-photo ${skipCssOverlays ? "" : filteredClass}`}
+                key={`${photo}-${i}`}
+              >
 
-              <span
-                className="film-grain"
-                aria-hidden="true"
-              />
+                <img
+                  src={renderedPhotos[i] ?? photo}
+                  alt={`Photobooth shot ${i + 1}`}
+                  style={{
+                    filter: "none",
+                  }}
+                />
 
-              <span
-                className="photo-vignette"
-                aria-hidden="true"
-              />
+                {!skipCssOverlays && (
+                  <>
+                    <span
+                      className="film-grain"
+                      aria-hidden="true"
+                    />
 
-              <span
-                className={`photo-filter-overlay filter-overlay-${filter}`}
-                aria-hidden="true"
-              />
+                    <span
+                      className="photo-vignette"
+                      aria-hidden="true"
+                    />
 
-              <span
-                className={`light-leak light-leak-${filter}`}
-                aria-hidden="true"
-              />
+                    <span
+                      className={`photo-filter-overlay filter-overlay-${filter}`}
+                      aria-hidden="true"
+                    />
 
-            </div>
-          )
+                    <span
+                      className={`light-leak light-leak-${filter}`}
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
+
+              </div>
+            );
+          }
         )}
 
         {/* FOOTER */}
@@ -830,6 +882,50 @@ export default function PhotoStrip({
 
           </div>
 
+        </div>
+
+        {/* 35MM LIGHT STREAK CONTROLS (STRIP EDITOR) */}
+
+        <div className="strip-streak-panel" role="group" aria-label="Strip light streak controls">
+          <div className="strip-streak-header">
+            <span className="section-label">STREAK:</span>
+          </div>
+
+          <div className="streak-pills strip-streak-pills">
+            {LIGHT_STREAK_OPTIONS.map((opt) => {
+              const isSelected = lightStreakPosition === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`streak-pill ${isSelected ? "active" : ""}`}
+                  onClick={() => onSelectLightStreak(opt.id)}
+                  aria-pressed={isSelected}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {lightStreakPosition !== "off" && (
+            <label className="strip-streak-intensity-row">
+              <span className="strip-streak-intensity-label">Intensity</span>
+              <input
+                type="range"
+                min={10}
+                max={100}
+                step={1}
+                value={lightStreakIntensity}
+                onChange={(e) => setLightStreakIntensity(Number(e.target.value))}
+                className="streak-intensity-slider strip-streak-slider"
+                aria-label="Light streak intensity"
+              />
+              <span className="streak-intensity-value">
+                {lightStreakIntensity}%
+              </span>
+            </label>
+          )}
         </div>
 
 

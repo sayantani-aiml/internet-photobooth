@@ -16,6 +16,14 @@ import PhotoStrip from "../components/PhotoStrip";
 import Developing from "../components/Developing";
 
 import { getFilterStyle, type Filter } from "../lib/filters";
+import {
+  AUTO_STREAK_CYCLE,
+  type LightStreakPosition,
+  VINTAGE_FILTER_LIST,
+  drawRetroDateStamp,
+  isVintageFilter,
+  renderFilteredPhoto,
+} from "../lib/vintageFilters";
 
 
 type Stage =
@@ -125,6 +133,12 @@ const filters: {
   },
 ];
 
+const allFilters: {
+  id: Filter;
+  label: string;
+  className: string;
+}[] = [...filters, ...VINTAGE_FILTER_LIST];
+
 function dataUrlToImage(src: string) {
   return new Promise<HTMLImageElement>(
     (resolve, reject) => {
@@ -162,6 +176,60 @@ export default function Home() {
 
   const [filter, setFilter] =
     useState<Filter>("normal");
+
+  const [dateStampEnabled, setDateStampEnabled] =
+    useState(false);
+
+  const [lightStreakPosition, setLightStreakPosition] =
+    useState<LightStreakPosition>("off");
+
+  const [lightStreakIntensity, setLightStreakIntensity] =
+    useState<number>(70);
+
+  const [autoStreakIndex, setAutoStreakIndex] =
+    useState<number>(0);
+
+  const autoStreakIndexRef = useRef<number>(0);
+  const manualNonKonicaStreakRef = useRef<boolean>(false);
+
+  const handleSelectFilter = useCallback(
+    (nextFilter: Filter) => {
+      setFilter(nextFilter);
+      if (nextFilter === "konica") {
+        manualNonKonicaStreakRef.current = false;
+        setLightStreakPosition((prev) => {
+          if (prev === "off") {
+            autoStreakIndexRef.current = 0;
+            setAutoStreakIndex(0);
+            return "auto";
+          }
+          return prev;
+        });
+      } else {
+        if (!manualNonKonicaStreakRef.current) {
+          setLightStreakPosition("off");
+    setLightStreakIntensity(70);
+        }
+      }
+    },
+    []
+  );
+
+  const handleSelectLightStreak = useCallback(
+    (pos: LightStreakPosition) => {
+      setLightStreakPosition(pos);
+      if (pos === "auto") {
+        autoStreakIndexRef.current = 0;
+        setAutoStreakIndex(0);
+      }
+      if (filter !== "konica") {
+        manualNonKonicaStreakRef.current = pos !== "off";
+      } else {
+        manualNonKonicaStreakRef.current = false;
+      }
+    },
+    [filter]
+  );
 
   const [countdown, setCountdown] =
     useState<number | null>(null);
@@ -325,7 +393,7 @@ export default function Home() {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
 
-      // Mirror the front-facing camera
+      // 1. Save context, apply front-camera mirror, draw unfiltered video frame
       ctx.save();
 
       ctx.translate(width, 0);
@@ -339,13 +407,25 @@ export default function Home() {
         height
       );
 
+      // 2. Restore BEFORE drawing unmirrored date stamp
       ctx.restore();
+
+      if (dateStampEnabled) {
+        drawRetroDateStamp(ctx, width, height);
+      }
+
+      if (lightStreakPosition === "auto") {
+        const nextIdx =
+          (autoStreakIndexRef.current + 1) % AUTO_STREAK_CYCLE.length;
+        autoStreakIndexRef.current = nextIdx;
+        setAutoStreakIndex(nextIdx);
+      }
 
       return canvas.toDataURL(
         "image/jpeg",
         0.96
       );
-    }, []);
+    }, [dateStampEnabled, lightStreakPosition]);
 
   // =========================
   // SOUND
@@ -534,7 +614,7 @@ export default function Home() {
   // =========================
 
   const filteredClass =
-    filters.find(
+    allFilters.find(
       (item) =>
         item.id === filter
     )?.className ??
@@ -622,9 +702,15 @@ export default function Home() {
         index < photos.length;
         index++
       ) {
+        const compositedUrl = await renderFilteredPhoto(photos[index], {
+          filter,
+          streakPosition: lightStreakPosition,
+          streakIntensity: lightStreakIntensity,
+          frameIndex: index,
+        });
         const img =
           await dataUrlToImage(
-            photos[index]
+            compositedUrl
           );
 
         const x =
@@ -635,14 +721,6 @@ export default function Home() {
           index *
             (photoH + gap);
 
-        // Filtered photo
-        ctx.save();
-
-        ctx.filter =
-          getFilterStyle(
-            filter
-          );
-
         ctx.drawImage(
           img,
           x,
@@ -651,7 +729,9 @@ export default function Home() {
           photoH
         );
 
-        ctx.restore();
+        if (isVintageFilter(filter) || filter === "normal") {
+          continue;
+        }
 
         // Grain
         ctx.save();
@@ -729,7 +809,7 @@ export default function Home() {
         ctx.restore();
 
         // Light leak
-        if (filter !== "classic" && filter !== "normal") {
+        if (filter !== "classic") {
           ctx.save();
 
           ctx.globalCompositeOperation =
@@ -864,6 +944,12 @@ export default function Home() {
     setMemory("");
 
     setFilter("normal");
+    setDateStampEnabled(false);
+    setLightStreakPosition("off");
+    setLightStreakIntensity(70);
+    autoStreakIndexRef.current = 0;
+    setAutoStreakIndex(0);
+    manualNonKonicaStreakRef.current = false;
 
     setDevelopProgress(0);
 
@@ -940,7 +1026,14 @@ export default function Home() {
             onSnap={captureFour}
             filter={filter}
             filters={filters}
-            setFilter={setFilter}
+            setFilter={handleSelectFilter}
+            dateStampEnabled={dateStampEnabled}
+            setDateStampEnabled={setDateStampEnabled}
+            lightStreakPosition={lightStreakPosition}
+            onSelectLightStreak={handleSelectLightStreak}
+            lightStreakIntensity={lightStreakIntensity}
+            setLightStreakIntensity={setLightStreakIntensity}
+            autoStreakIndex={autoStreakIndex}
           />
         )}
 
@@ -961,12 +1054,16 @@ export default function Home() {
           <PhotoStrip
             photos={photos}
             filter={filter}
-            filters={filters}
+            filters={allFilters}
             filteredClass={
               filteredClass
             }
+            lightStreakPosition={lightStreakPosition}
+            onSelectLightStreak={handleSelectLightStreak}
+            lightStreakIntensity={lightStreakIntensity}
+            setLightStreakIntensity={setLightStreakIntensity}
             memory={memory}
-            setFilter={setFilter}
+            setFilter={handleSelectFilter}
             setMemory={setMemory}
             stripStyle={
               stripStyle

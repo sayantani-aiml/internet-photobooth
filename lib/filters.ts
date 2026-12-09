@@ -1,3 +1,9 @@
+import {
+  VINTAGE_PRESETS,
+  isVintageFilter,
+  type VintageFilterId,
+} from "./vintageFilters";
+
 export type Filter =
   | "normal"
   | "classic"
@@ -8,9 +14,14 @@ export type Filter =
   | "hibiscus"
   | "dusk"
   | "sunset"
-  | "midnight";
+  | "midnight"
+  | VintageFilterId;
 
 export function getFilterStyle(filter: Filter): string {
+  if (isVintageFilter(filter)) {
+    return VINTAGE_PRESETS[filter].cssFilter;
+  }
+
   switch (filter) {
     case "normal":
       return "none";

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type CSSProperties,
   Dispatch,
   RefObject,
   SetStateAction,
@@ -22,7 +23,17 @@ import {
   Plus,
 } from "lucide-react";
 
-import type { Filter } from "../lib/filters";
+import { getFilterStyle, type Filter } from "../lib/filters";
+import {
+  LIGHT_STREAK_OPTIONS,
+  type LightStreakPosition,
+  VINTAGE_FILTER_LIST,
+  VINTAGE_PRESETS,
+  formatRetroDateStamp,
+  getLightStreakLayersCss,
+  isVintageFilter,
+  resolveLightStreakPosition,
+} from "../lib/vintageFilters";
 import { POSE_PACKS, type Pose, type PosePackId } from "../data/poses";
 import { PoseGuide } from "./PoseGuide";
 
@@ -53,6 +64,14 @@ type CameraBoothProps = {
   filter: Filter;
   filters: FilterOption[];
   setFilter: (filter: Filter) => void;
+
+  dateStampEnabled: boolean;
+  setDateStampEnabled: Dispatch<SetStateAction<boolean>>;
+  lightStreakPosition: LightStreakPosition;
+  onSelectLightStreak: (pos: LightStreakPosition) => void;
+  lightStreakIntensity: number;
+  setLightStreakIntensity: Dispatch<SetStateAction<number>>;
+  autoStreakIndex: number;
 
   onBack?: () => void;
 };
@@ -145,12 +164,64 @@ export default function CameraBooth({
   filter,
   filters,
   setFilter,
+  dateStampEnabled,
+  setDateStampEnabled,
+  lightStreakPosition,
+  onSelectLightStreak,
+  lightStreakIntensity,
+  setLightStreakIntensity,
+  autoStreakIndex,
   onBack,
 }: CameraBoothProps) {
   const [zoom, setZoom] = useState(1);
   const [flipped, setFlipped] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+  const bloomVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const [filterTab, setFilterTab] = useState<"moods" | "vintage">(() =>
+    isVintageFilter(filter) ? "vintage" : "moods"
+  );
+  const userToggledDateStampRef = useRef(false);
+
+  const handleSelectTab = (tab: "moods" | "vintage") => {
+    setFilterTab(tab);
+    if (tab === "vintage" && !userToggledDateStampRef.current) {
+      setDateStampEnabled(true);
+    }
+  };
+
+  const handleToggleDateStamp = () => {
+    userToggledDateStampRef.current = true;
+    setDateStampEnabled((prev) => !prev);
+  };
+
+  const activeVintagePreset = isVintageFilter(filter)
+    ? VINTAGE_PRESETS[filter]
+    : null;
+
+  const hasLiveBloom = Boolean(activeVintagePreset?.highlightBloom);
+
+  const normalOption = filters.find((f) => f.id === "normal") ?? {
+    id: "normal" as Filter,
+    label: "Normal",
+    className: "filter-normal",
+  };
+
+  const visibleFilters: FilterOption[] =
+    filterTab === "moods"
+      ? filters
+      : [normalOption, ...VINTAGE_FILTER_LIST];
+
+  const liveDateText = formatRetroDateStamp();
+  const resolvedLiveStreak = resolveLightStreakPosition(
+    lightStreakPosition,
+    autoStreakIndex
+  );
+  const liveStreakLayers = resolvedLiveStreak
+    ? getLightStreakLayersCss(resolvedLiveStreak)
+    : null;
+  const streakOpacity = Math.max(0.1, Math.min(1, lightStreakIntensity / 100));
 
   // Pose Inspiration / Pose Reference state
   const [selectedPackId, setSelectedPackId] =
@@ -199,6 +270,43 @@ export default function CameraBooth({
   // Mobile detection for Front <-> Back flip
   const [isMobile, setIsMobile] = useState(false);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+
+  // Sync secondary live bloom <video> with the primary stream (zero extra decode overhead)
+  useEffect(() => {
+    const source = videoRef.current;
+    const bloom = bloomVideoRef.current;
+    if (!source || !bloom || !hasLiveBloom) {
+      if (bloom) {
+        bloom.pause();
+        bloom.srcObject = null;
+      }
+      return;
+    }
+
+    const syncStream = async () => {
+      const stream = source.srcObject;
+      if (!(stream instanceof MediaStream)) return;
+      if (bloom.srcObject !== stream) {
+        bloom.srcObject = stream;
+      }
+      try {
+        await bloom.play();
+      } catch {
+        // Autoplay may wait until stream is active.
+      }
+    };
+
+    void syncStream();
+    source.addEventListener("loadedmetadata", syncStream);
+    source.addEventListener("play", syncStream);
+
+    return () => {
+      source.removeEventListener("loadedmetadata", syncStream);
+      source.removeEventListener("play", syncStream);
+      bloom.pause();
+      bloom.srcObject = null;
+    };
+  }, [videoRef, videoReady, hasLiveBloom, facingMode]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -498,6 +606,7 @@ export default function CameraBooth({
                     <img
                       src={image}
                       alt={`Captured photo ${index + 1}`}
+                      style={{ filter: getFilterStyle(filter) }}
                     />
                   ) : (
                     <span>{String(index + 1).padStart(2, "0")}</span>
@@ -536,8 +645,132 @@ export default function CameraBooth({
                 }}
               />
 
+              {/* Shared-stream live optical bloom layer (4S & Konica) */}
+              {activeVintagePreset?.highlightBloom && (
+                <video
+                  ref={bloomVideoRef}
+                  className="camera-video camera-bloom-video"
+                  playsInline
+                  autoPlay
+                  muted
+                  aria-hidden="true"
+                  style={{
+                    transform: `
+                      scaleX(${isMirrored ? -1 : 1})
+                      scale(${zoom})
+                    `,
+                    filter: activeVintagePreset.highlightBloom.cssFilter,
+                    opacity: activeVintagePreset.highlightBloom.opacity,
+                  }}
+                />
+              )}
+
               {/* Filter */}
               <div className={`view-filter ${filteredClass}`} />
+
+              {/* Vintage Cam Live Viewfinder Overlays (60fps, pointer-events-none, unmirrored) */}
+              {activeVintagePreset && (
+                <>
+                  {activeVintagePreset.shadowLifts.map((liftColor, idx) => (
+                    <div
+                      key={`lift-${idx}`}
+                      className="vintage-live-overlay"
+                      aria-hidden="true"
+                      style={{
+                        background: liftColor,
+                        mixBlendMode: "lighten",
+                      }}
+                    />
+                  ))}
+
+                  {activeVintagePreset.washes.map((wash, idx) => (
+                    <div
+                      key={`wash-${idx}`}
+                      className="vintage-live-overlay"
+                      aria-hidden="true"
+                      style={{
+                        background: wash.color,
+                        mixBlendMode:
+                          wash.blendMode as CSSProperties["mixBlendMode"],
+                      }}
+                    />
+                  ))}
+
+                  {activeVintagePreset.flashHotspotCss && (
+                    <div
+                      className="vintage-live-overlay vintage-live-leak"
+                      aria-hidden="true"
+                      style={{
+                        background: activeVintagePreset.flashHotspotCss,
+                        mixBlendMode: "screen",
+                      }}
+                    />
+                  )}
+
+                  {activeVintagePreset.liveVignetteCss && (
+                    <div
+                      className="vintage-live-overlay"
+                      aria-hidden="true"
+                      style={{
+                        background: activeVintagePreset.liveVignetteCss,
+                        mixBlendMode: "multiply",
+                      }}
+                    />
+                  )}
+
+                  {activeVintagePreset.grainOpacity > 0 && (
+                    <div
+                      className="vintage-live-overlay vintage-live-grain"
+                      aria-hidden="true"
+                      style={{
+                        opacity: activeVintagePreset.grainOpacity,
+                      }}
+                    />
+                  )}
+
+                  {activeVintagePreset.dustOpacity &&
+                    activeVintagePreset.dustOpacity > 0 && (
+                      <div
+                        className="vintage-live-overlay vintage-live-dust"
+                        aria-hidden="true"
+                        style={{
+                          opacity: activeVintagePreset.dustOpacity,
+                        }}
+                      />
+                    )}
+                </>
+              )}
+
+              {/* Global 35mm Light Streak Live Viewfinder Overlay (all filters, unmirrored) */}
+              {liveStreakLayers && (
+                <>
+                  <div
+                    className="vintage-live-overlay vintage-live-leak"
+                    aria-hidden="true"
+                    style={{
+                      background: liveStreakLayers.radialCss,
+                      mixBlendMode: "screen",
+                      opacity: streakOpacity,
+                    }}
+                  />
+                  <div
+                    className="vintage-live-overlay vintage-live-leak"
+                    aria-hidden="true"
+                    style={{
+                      background: liveStreakLayers.streakCss,
+                      mixBlendMode: "screen",
+                      opacity: 0.38 * streakOpacity,
+                    }}
+                  />
+                </>
+              )}
+
+              {/* Live Retro Date Stamp Preview (unmirrored) */}
+              {dateStampEnabled && (
+                <div className="live-date-stamp" aria-hidden="true">
+                  {liveDateText}
+                </div>
+              )}
 
               {/* Grid */}
               {showGrid && (
@@ -751,16 +984,88 @@ export default function CameraBooth({
             )}
           </div>
 
-          {/* Mood label */}
-          <div className="mood-label">
-            <span>✦</span>
-            choose your mood
-            <span>✦</span>
+          {/* Filter Category Tabs + Retro Date Stamp Toggle */}
+          <div className="filter-tabs-bar">
+            <div className="filter-tab-pills" role="tablist" aria-label="Filter categories">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filterTab === "moods"}
+                className={`filter-tab-pill ${filterTab === "moods" ? "active" : ""}`}
+                onClick={() => handleSelectTab("moods")}
+                disabled={countdown !== null}
+              >
+                Moods
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filterTab === "vintage"}
+                className={`filter-tab-pill ${filterTab === "vintage" ? "active" : ""}`}
+                onClick={() => handleSelectTab("vintage")}
+                disabled={countdown !== null}
+              >
+                Vintage Cam
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className={`date-stamp-toggle ${dateStampEnabled ? "active" : ""}`}
+              onClick={handleToggleDateStamp}
+              disabled={countdown !== null}
+              aria-pressed={dateStampEnabled}
+              title={`Retro Date Stamp (${liveDateText})`}
+            >
+              <span className="date-stamp-dot" />
+              <span>Date Stamp: {dateStampEnabled ? "ON" : "OFF"}</span>
+            </button>
+          </div>
+
+          {/* Global 35mm Light Streak Position Bar + Intensity Slider */}
+          <div className="streak-bar" role="group" aria-label="Light streak controls">
+            <span className="streak-bar-label">Streak:</span>
+            <div className="streak-pills">
+              {LIGHT_STREAK_OPTIONS.map((opt) => {
+                const isSelected = lightStreakPosition === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`streak-pill ${isSelected ? "active" : ""}`}
+                    onClick={() => onSelectLightStreak(opt.id)}
+                    disabled={countdown !== null}
+                    aria-pressed={isSelected}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+
+              {lightStreakPosition !== "off" && (
+                <label className="streak-intensity-control" title="Light streak intensity">
+                  <input
+                    type="range"
+                    min={10}
+                    max={100}
+                    step={1}
+                    value={lightStreakIntensity}
+                    onChange={(e) => setLightStreakIntensity(Number(e.target.value))}
+                    disabled={countdown !== null}
+                    className="streak-intensity-slider"
+                    aria-label="Light streak intensity"
+                  />
+                  <span className="streak-intensity-value">
+                    {lightStreakIntensity}%
+                  </span>
+                </label>
+              )}
+            </div>
           </div>
 
           {/* Filter selection cards */}
           <div className="camera-filter-list">
-            {filters.map((item) => {
+            {visibleFilters.map((item) => {
               const active = filter === item.id;
 
               return (
