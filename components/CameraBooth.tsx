@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 
 import type { Filter } from "../lib/filters";
+import { POSE_PACKS, type Pose, type PosePackId } from "../data/poses";
+import { PoseGuide } from "./PoseGuide";
 
 type FilterOption = {
   id: Filter;
@@ -149,6 +151,47 @@ export default function CameraBooth({
   const [flipped, setFlipped] = useState(false);
   const [showGrid, setShowGrid] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+
+  // Pose Inspiration / Pose Reference state
+  const [selectedPackId, setSelectedPackId] =
+    useState<PosePackId>("classic-cute");
+  const [packPoses, setPackPoses] = useState<Pose[]>(
+    () => POSE_PACKS[0].poses
+  );
+  const [showPoses, setShowPoses] = useState(true);
+
+  const handleSelectPack = (packId: PosePackId) => {
+    setSelectedPackId(packId);
+    const found = POSE_PACKS.find((p) => p.id === packId);
+    if (found) {
+      setPackPoses([...found.poses]);
+    }
+  };
+
+  const handleShufflePoses = () => {
+    const activeIndex = Math.min(
+      (photos || []).length,
+      Math.max(0, photoCount - 1)
+    );
+    setPackPoses((prev) => {
+      if (prev.length <= 1) return prev;
+      const previousActiveId = prev[activeIndex]?.id;
+      const next = [...prev];
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      // Guarantee the visible pose changes on shuffle
+      if (next[activeIndex]?.id === previousActiveId) {
+        const swapIndex = (activeIndex + 1) % next.length;
+        [next[activeIndex], next[swapIndex]] = [
+          next[swapIndex],
+          next[activeIndex],
+        ];
+      }
+      return next;
+    });
+  };
 
   // Re-render trigger when modifying photos array for retakes
   const [, setRenderTrigger] = useState(0);
@@ -510,6 +553,18 @@ export default function CameraBooth({
               <div className="camera-corner corner-tr" />
               <div className="camera-corner corner-bl" />
               <div className="camera-corner corner-br" />
+
+              {/* Floating Pose Guide Overlay (UI only, never captured) */}
+              <PoseGuide
+                poses={packPoses}
+                photoCount={photoCount}
+                currentShotIndex={capturedCount}
+                selectedPackId={selectedPackId}
+                onSelectPack={handleSelectPack}
+                onShuffle={handleShufflePoses}
+                showPoses={showPoses}
+                onToggleShowPoses={() => setShowPoses((prev) => !prev)}
+              />
 
               {/* Camera status */}
               {!videoReady && !error && (
