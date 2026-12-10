@@ -11765,4 +11765,368 @@ html {
   width: auto !important;
 }
 
+/* =========================================================
+   LANDING PAGE V2.1: HERO STRIP, CALLOUTS & VINTAGE SHELF
+   ========================================================= */
+.hero-privacy-pills {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 14px !important;
+}
+
+@media (max-width: 991px) {
+  .hero-privacy-pills {
+    justify-content: center !important;
+  }
+}
+
+.hero-privacy-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 5px 11px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+  border: 1px dashed var(--s-border) !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 11px !important;
+  color: var(--s-muted) !important;
+}
+
+/* Hero Strip V2.1 Konica Frames + Light Streak + Date Stamp */
+.hero-strip-v21 {
+  overflow: visible !important;
+}
+
+.hero-strip-washi {
+  position: absolute !important;
+  top: -10px !important;
+  left: 50% !important;
+  transform: translateX(-50%) rotate(-3deg) !important;
+  width: 64px !important;
+  height: 18px !important;
+  background: rgba(255, 202, 212, 0.85) !important;
+  border-left: 2px dashed rgba(226, 116, 172, 0.45) !important;
+  border-right: 2px dashed rgba(226, 116, 172, 0.45) !important;
+  border-radius: 2px !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+}
+
+.hero-strip-sticker {
+  position: absolute !important;
+  font-size: 20px !important;
+  z-index: 7 !important;
+  pointer-events: none !important;
+  filter: drop-shadow(0 2px 4px rgba(64, 56, 49, 0.16)) !important;
+}
+
+.hero-strip-sticker.sticker-top {
+  top: -8px !important;
+  right: -10px !important;
+  transform: rotate(14deg) !important;
+}
+
+.hero-strip-sticker.sticker-bottom {
+  bottom: 10px !important;
+  left: -10px !important;
+  color: var(--s-pink) !important;
+  transform: rotate(-10deg) !important;
+}
+
+.hero-konica-frame {
+  position: relative !important;
+  overflow: hidden !important;
+  background: #2b1a1c !important;
+}
+
+.hero-frame-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  filter: contrast(1.15) brightness(0.96) saturate(1.14) sepia(0.24) hue-rotate(-16deg) !important;
+}
+
+.hero-frame-streak {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: radial-gradient(circle at 92% 10%, rgba(255, 252, 230, 0.92) 0%, rgba(255, 118, 22, 0.78) 24%, rgba(218, 32, 42, 0.42) 48%, transparent 72%) !important;
+  mix-blend-mode: screen !important;
+  opacity: 0.78 !important;
+}
+
+.hero-frame-streak-alt {
+  background: radial-gradient(circle at 8% 90%, rgba(255, 252, 230, 0.9) 0%, rgba(255, 118, 22, 0.75) 26%, rgba(218, 32, 42, 0.4) 50%, transparent 72%) !important;
+}
+
+.hero-frame-date {
+  position: absolute !important;
+  right: 6px !important;
+  bottom: 4px !important;
+  font-family: 'DM Mono', 'Courier New', monospace !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  color: #ff6a1a !important;
+  text-shadow: 0 0 6px rgba(255, 90, 20, 0.9) !important;
+  pointer-events: none !important;
+  z-index: 4 !important;
+}
+
+/* Floating Callout Pills inside Photobooth Scene */
+.hero-callout-pill {
+  position: absolute !important;
+  z-index: 12 !important;
+  padding: 6px 12px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1.5px solid #fce7f3 !important;
+  box-shadow: 0 6px 16px rgba(180, 150, 130, 0.16) !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--s-text) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
+
+.callout-vintage {
+  top: 28px !important;
+  left: 24px !important;
+  transform: rotate(-4deg) !important;
+}
+
+.callout-leaks {
+  top: 20px !important;
+  right: 22px !important;
+  transform: rotate(4deg) !important;
+  border-color: #fed7aa !important;
+  color: #c2410c !important;
+}
+
+.callout-poses {
+  bottom: 34px !important;
+  left: 28px !important;
+  transform: rotate(3deg) !important;
+  color: var(--s-pink) !important;
+}
+
+/* Interactive Vintage Cam Shelf Section */
+.vintage-shelf-card {
+  position: relative !important;
+  max-width: 960px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  background: var(--s-paper) !important;
+  border: 1.5px dashed var(--s-border) !important;
+  border-radius: 26px !important;
+  padding: 32px 28px !important;
+  box-shadow: 0 14px 36px -8px rgba(180, 150, 130, 0.18), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  box-sizing: border-box !important;
+}
+
+.vintage-shelf-grid {
+  display: grid !important;
+  grid-template-columns: 1.15fr 0.85fr !important;
+  gap: 28px !important;
+  align-items: center !important;
+}
+
+.vintage-shelf-controls {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  min-width: 0 !important;
+}
+
+.vintage-shelf-pills {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.vintage-shelf-pill {
+  padding: 7px 14px !important;
+  border-radius: 9999px !important;
+  border: 1.5px dashed var(--s-border) !important;
+  background: var(--s-bg) !important;
+  color: var(--s-text) !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: all 0.18s ease !important;
+}
+
+.vintage-shelf-pill:hover:not(.active) {
+  border-color: var(--s-pink) !important;
+  background: #ffe8ed !important;
+  transform: translateY(-1px) !important;
+}
+
+.vintage-shelf-pill.active {
+  background: var(--s-pink) !important;
+  border: 1.5px solid var(--s-pink) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(226, 116, 172, 0.28) !important;
+}
+
+.vintage-shelf-info {
+  background: var(--s-bg) !important;
+  border: 1px solid var(--s-border) !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+}
+
+.vintage-shelf-tag {
+  display: block !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  color: var(--s-pink) !important;
+  margin-bottom: 4px !important;
+}
+
+.vintage-shelf-name {
+  margin: 0 0 6px !important;
+  font-family: 'Shantell Sans', 'Caveat', cursive, Georgia, serif !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: var(--s-text) !important;
+}
+
+.vintage-shelf-vibe {
+  margin: 0 !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  color: var(--s-muted) !important;
+}
+
+.vintage-shelf-toggles {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.vintage-shelf-toggle {
+  padding: 6px 12px !important;
+  border-radius: 9999px !important;
+  border: 1.5px dashed var(--s-border) !important;
+  background: var(--s-paper) !important;
+  color: var(--s-muted) !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: all 0.16s ease !important;
+}
+
+.vintage-shelf-toggle.active {
+  background: #fff4ec !important;
+  border: 1.5px solid #ff8c42 !important;
+  color: #c2410c !important;
+}
+
+.vintage-shelf-cta {
+  align-self: flex-start !important;
+  padding: 11px 22px !important;
+  border-radius: 9999px !important;
+  border: none !important;
+  background: var(--s-pink) !important;
+  color: #ffffff !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  box-shadow: 0 6px 18px rgba(226, 116, 172, 0.3) !important;
+  transition: transform 0.18s ease, filter 0.18s ease !important;
+}
+
+.vintage-shelf-cta:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.04) !important;
+}
+
+.vintage-shelf-preview-wrap {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.vintage-shelf-preview-frame {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 280px !important;
+  aspect-ratio: 4 / 5 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: #231c1a !important;
+  border: 8px solid #ffffff !important;
+  box-shadow: 0 14px 30px rgba(64, 56, 49, 0.16) !important;
+  transform: rotate(1.5deg) !important;
+}
+
+.vintage-shelf-preview-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+.shelf-preview-date {
+  position: absolute !important;
+  right: 12px !important;
+  bottom: 28px !important;
+  z-index: 8 !important;
+  font-family: 'DM Mono', 'Courier New', monospace !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  color: #ff6a1a !important;
+  text-shadow: 0 0 8px rgba(255, 90, 20, 0.88) !important;
+  pointer-events: none !important;
+}
+
+.shelf-preview-caption {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 9 !important;
+  padding: 5px 10px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  font-family: 'DM Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: var(--s-text) !important;
+  text-align: center !important;
+  letter-spacing: 0.06em !important;
+}
+
+@media (max-width: 820px) {
+  .vintage-shelf-card {
+    padding: 24px 18px !important;
+  }
+
+  .vintage-shelf-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  .vintage-shelf-cta {
+    align-self: stretch !important;
+    text-align: center !important;
+  }
+
+  .vintage-shelf-preview-frame {
+    max-width: 240px !important;
+    transform: rotate(0deg) !important;
+  }
+}
+
 

@@ -1,14 +1,20 @@
 "use client";
 
+import { type CSSProperties, useState } from "react";
 import { motion } from "framer-motion";
 import {
+  Camera,
+  Flame,
+  Clock,
   Sparkles,
+  Film,
   Scissors,
-  Palette,
-  Download,
-  ShieldCheck,
-  Smile,
 } from "lucide-react";
+import {
+  VINTAGE_PRESETS,
+  type VintageFilterId,
+  getLightStreakLayersCss,
+} from "../lib/vintageFilters";
 
 type LandingProps = {
   onEnter?: () => void;
@@ -18,48 +24,94 @@ type LandingProps = {
 export default function Landing({ onEnter, onStart }: LandingProps) {
   const handleOpen = onStart || onEnter || (() => {});
 
-  const features = [
+  const [selectedCam, setSelectedCam] = useState<VintageFilterId>("konica");
+  const [previewStreakOn, setPreviewStreakOn] = useState(true);
+  const [previewDateOn, setPreviewDateOn] = useState(true);
+
+  const vintageShelfCams: {
+    id: VintageFilterId;
+    name: string;
+    vibe: string;
+  }[] = [
     {
-      icon: <Sparkles className="feat-icon-svg" size={22} />,
-      tapeColor: "tape-pink",
-      title: "4 Vintage Filters",
-      desc: "Classic B&W, warm 90s Cherry, moody Vintage sepia, and dreamy ethereal glow with live camera previews.",
-      badge: "Live preview",
+      id: "konica",
+      name: "Konica",
+      vibe: "Rosy-pinkish 35mm film, warm halation & crimson light leaks",
     },
     {
-      icon: <Smile className="feat-icon-svg" size={22} />,
+      id: "4s",
+      name: "4S",
+      vibe: "Dreamy, hazy early-2010s phone glow & soft faded shadows",
+    },
+    {
+      id: "kodak-ccd",
+      name: "Kodak CCD",
+      vibe: "Punchy golden-amber Y2K compact digicam warmth",
+    },
+    {
+      id: "fujifilm",
+      name: "Fujifilm",
+      vibe: "Airy Japanese film with emerald-teal shadows & creamy highlights",
+    },
+    {
+      id: "leica",
+      name: "Leica",
+      vibe: "Moody, high-contrast editorial street-photography look",
+    },
+    {
+      id: "digicam",
+      name: "Digicam",
+      vibe: "Cool-toned 2000s direct-flash party snapshot",
+    },
+  ];
+
+  const activeShelfPreset = VINTAGE_PRESETS[selectedCam];
+  const activeShelfInfo =
+    vintageShelfCams.find((c) => c.id === selectedCam) ?? vintageShelfCams[0];
+  const previewStreakLayers = getLightStreakLayersCss("top-right");
+
+  const features = [
+    {
+      icon: <Camera className="feat-icon-svg" size={22} />,
+      tapeColor: "tape-pink",
+      title: "Vintage Cam & Moods Switcher",
+      desc: "Switch between 6 hardware-inspired analog/digicam profiles and 9 aesthetic color moods both live in the camera and post-capture on your strip.",
+      badge: "6 Cams + 9 Moods",
+    },
+    {
+      icon: <Flame className="feat-icon-svg" size={22} />,
       tapeColor: "tape-yellow",
-      title: "16+ Aesthetic Stickers",
-      desc: "Curated coquette bows, cherries, butterflies, daisies, stars, clouds, and vintage photobooth doodles.",
-      badge: "Drag & resize",
+      title: "Customizable 35mm Light Streaks",
+      desc: "Choose from 8 film-burn positions (Auto, Top Right, Bottom Left, etc.) with a 10%–100% intensity slider—Auto automatically alternates streak angles across every frame in your strip.",
+      badge: "10%–100% Slider",
+    },
+    {
+      icon: <Clock className="feat-icon-svg" size={22} />,
+      tapeColor: "tape-green",
+      title: "Retro LED Date Stamp",
+      desc: "Toggle the nostalgic 'YY MM DD glowing orange digicam timestamp on or off for instant 90s/Y2K print energy.",
+      badge: "'YY MM DD",
+    },
+    {
+      icon: <Sparkles className="feat-icon-svg" size={22} />,
+      tapeColor: "tape-purple",
+      title: "Built-In Interactive Pose Guide",
+      desc: "Never freeze when the countdown starts—flip through 9 illustrated selfie pose ideas right inside the live camera viewfinder.",
+      badge: "9 Pose Ideas",
+    },
+    {
+      icon: <Film className="feat-icon-svg" size={22} />,
+      tapeColor: "tape-blue",
+      title: "Shake-to-Develop Polaroid Reveal",
+      desc: "Watch your photos develop like real instant film (with mobile shake support or tap-to-develop) before customizing your strip.",
+      badge: "Tap or Shake",
     },
     {
       icon: <Scissors className="feat-icon-svg" size={22} />,
-      tapeColor: "tape-green",
-      title: "Copy-Paste Cutouts",
-      desc: "Press Ctrl+V to paste any PNG from your clipboard. Automatic background removal makes it a clean sticker instantly!",
-      badge: "Ctrl+V paste",
-    },
-    {
-      icon: <Palette className="feat-icon-svg" size={22} />,
-      tapeColor: "tape-purple",
-      title: "Custom Paper & Fonts",
-      desc: "Choose from Cream, Midnight, Blush, Lavender & Film themes, custom hex colors, and typewriter or handwritten scripts.",
-      badge: "5 themes",
-    },
-    {
-      icon: <Download className="feat-icon-svg" size={22} />,
-      tapeColor: "tape-blue",
-      title: "Instant Strip Download",
-      desc: "Download crisp, high-resolution 2x photo strips directly to your phone or computer, ready to print or share.",
-      badge: "High-res JPEG",
-    },
-    {
-      icon: <ShieldCheck className="feat-icon-svg" size={22} />,
       tapeColor: "tape-blush",
-      title: "100% Private & Free",
-      desc: "No sign-up, no subscriptions, and zero tracking. Your camera stream and photos never leave your browser.",
-      badge: "No login needed",
+      title: "Scrapbook Strip Studio & Custom Stickers",
+      desc: "Pick 2–6 photo layouts (Classic, Grid, Horizontal), upload or paste any PNG sticker with automatic background removal, resize/rotate freely, and export crisp HD strips locally in your browser.",
+      badge: "Ctrl+V • HD Export",
     },
   ];
 
@@ -114,6 +166,7 @@ export default function Landing({ onEnter, onStart }: LandingProps) {
 
         <div className="nav-links">
           <a href="#home">Home</a>
+          <a href="#vintage-cam">Vintage Cam</a>
           <a href="#features">Features</a>
           <a href="#guide">Guide</a>
           <a href="#about">About</a>
@@ -198,6 +251,15 @@ export default function Landing({ onEnter, onStart }: LandingProps) {
                   <span className="swirl-note">start here!</span>
                 </div>
               </div>
+
+              <div className="hero-privacy-pills">
+                <span className="hero-privacy-pill">
+                  🔒 100% private • photos stay on your device
+                </span>
+                <span className="hero-privacy-pill">
+                  ✦ no sign-up required
+                </span>
+              </div>
             </div>
           </div>
 
@@ -239,15 +301,44 @@ export default function Landing({ onEnter, onStart }: LandingProps) {
               {/* Shadow */}
               <div className="camera-shadow" />
 
-              {/* Film strip */}
+              {/* Film strip (V2.1 Konica + 35mm Light Streak + Retro Date Stamp) */}
               <motion.div
-                className="film-strip"
+                className="film-strip hero-strip-v21"
                 animate={{ y: [0, -6, 0], rotate: [12, 13.5, 12] }}
                 transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
               >
-                <div className="film-frame frame-one" />
-                <div className="film-frame frame-two" />
-                <div className="film-frame frame-three" />
+                <div className="hero-strip-washi" />
+                <span className="hero-strip-sticker sticker-top" aria-hidden="true">🎀</span>
+                <span className="hero-strip-sticker sticker-bottom" aria-hidden="true">✦</span>
+
+                <div className="film-frame frame-one hero-konica-frame">
+                  <img
+                    src="/internet-photobooth/poses/peace-sign.png"
+                    alt="Konica film preview 1"
+                    className="hero-frame-img"
+                  />
+                  <span className="hero-frame-streak" aria-hidden="true" />
+                  <span className="hero-frame-date" aria-hidden="true">&apos;26 12 09</span>
+                </div>
+
+                <div className="film-frame frame-two hero-konica-frame">
+                  <img
+                    src="/internet-photobooth/poses/wink-and-smile.png"
+                    alt="Konica film preview 2"
+                    className="hero-frame-img"
+                  />
+                  <span className="hero-frame-streak hero-frame-streak-alt" aria-hidden="true" />
+                  <span className="hero-frame-date" aria-hidden="true">&apos;26 12 09</span>
+                </div>
+
+                <div className="film-frame frame-three hero-konica-frame">
+                  <img
+                    src="/internet-photobooth/poses/candid-laugh.png"
+                    alt="Konica film preview 3"
+                    className="hero-frame-img"
+                  />
+                  <span className="hero-frame-date" aria-hidden="true">&apos;26 12 09</span>
+                </div>
 
                 <div className="film-holes top">
                   <span />
@@ -263,6 +354,11 @@ export default function Landing({ onEnter, onStart }: LandingProps) {
                   <span />
                 </div>
               </motion.div>
+
+              {/* Floating V2.1 Callout Pills */}
+              <div className="hero-callout-pill callout-vintage">✦ 6 Vintage Cameras</div>
+              <div className="hero-callout-pill callout-leaks">✦ 35mm Light Leaks</div>
+              <div className="hero-callout-pill callout-poses">✦ Built-In Pose Guide</div>
 
               {/* Camera */}
               <motion.img
@@ -323,6 +419,180 @@ export default function Landing({ onEnter, onStart }: LandingProps) {
           </div>
         </section>
 
+        {/* ================= INTERACTIVE VINTAGE CAM SHELF ================= */}
+        <section className="scrapbook-section" id="vintage-cam">
+          <motion.div
+            className="section-header"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5 }}
+          >
+            <span className="section-eyebrow">✦ V2.1 CAMERA ROLL ✦</span>
+            <h2 className="section-title">6 Vintage Cameras + 9 Aesthetic Moods</h2>
+            <p className="section-subtitle">
+              Tap any film or digicam preset below to preview its optical grade, 35mm light streak, and retro date stamp.
+            </p>
+          </motion.div>
+
+          <div className="vintage-shelf-card">
+            <div className="card-washi-tape tape-pink tape-corner-left" />
+            <div className="card-washi-tape tape-yellow tape-corner-right" />
+
+            <div className="vintage-shelf-grid">
+              {/* Left: Camera Preset Selector */}
+              <div className="vintage-shelf-controls">
+                <div className="vintage-shelf-pills" role="tablist" aria-label="Vintage Camera Presets">
+                  {vintageShelfCams.map((cam) => {
+                    const isSelected = selectedCam === cam.id;
+                    return (
+                      <button
+                        key={cam.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        className={`vintage-shelf-pill ${isSelected ? "active" : ""}`}
+                        onClick={() => setSelectedCam(cam.id)}
+                      >
+                        {cam.name}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="vintage-shelf-info">
+                  <span className="vintage-shelf-tag">ACTIVE PRESET • {activeShelfInfo.name.toUpperCase()}</span>
+                  <h3 className="vintage-shelf-name">{activeShelfInfo.name}</h3>
+                  <p className="vintage-shelf-vibe">{activeShelfInfo.vibe}</p>
+                </div>
+
+                <div className="vintage-shelf-toggles">
+                  <button
+                    type="button"
+                    className={`vintage-shelf-toggle ${previewStreakOn ? "active" : ""}`}
+                    onClick={() => setPreviewStreakOn((v) => !v)}
+                    aria-pressed={previewStreakOn}
+                  >
+                    🔥 35mm Streak: {previewStreakOn ? "ON" : "OFF"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`vintage-shelf-toggle ${previewDateOn ? "active" : ""}`}
+                    onClick={() => setPreviewDateOn((v) => !v)}
+                    aria-pressed={previewDateOn}
+                  >
+                    🕒 &apos;26 12 09 Stamp: {previewDateOn ? "ON" : "OFF"}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="vintage-shelf-cta"
+                  onClick={handleOpen}
+                >
+                  Try in Booth →
+                </button>
+              </div>
+
+              {/* Right: Live CSS-Filtered Viewfinder Preview Card */}
+              <div className="vintage-shelf-preview-wrap">
+                <div className="vintage-shelf-preview-frame">
+                  <img
+                    src="/internet-photobooth/poses/hand-on-cheek.png"
+                    alt={`${activeShelfInfo.name} filter preview`}
+                    className="vintage-shelf-preview-img"
+                    style={{ filter: activeShelfPreset.cssFilter }}
+                  />
+
+                  {activeShelfPreset.shadowLifts.map((lift, idx) => (
+                    <span
+                      key={`shelf-lift-${idx}`}
+                      className="vintage-live-overlay"
+                      style={{ background: lift, mixBlendMode: "lighten" }}
+                      aria-hidden="true"
+                    />
+                  ))}
+
+                  {activeShelfPreset.washes.map((wash, idx) => (
+                    <span
+                      key={`shelf-wash-${idx}`}
+                      className="vintage-live-overlay"
+                      style={{
+                        background: wash.color,
+                        mixBlendMode: wash.blendMode as CSSProperties["mixBlendMode"],
+                      }}
+                      aria-hidden="true"
+                    />
+                  ))}
+
+                  {activeShelfPreset.flashHotspotCss && (
+                    <span
+                      className="vintage-live-overlay"
+                      style={{
+                        background: activeShelfPreset.flashHotspotCss,
+                        mixBlendMode: "screen",
+                      }}
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  {activeShelfPreset.liveVignetteCss && (
+                    <span
+                      className="vintage-live-overlay"
+                      style={{
+                        background: activeShelfPreset.liveVignetteCss,
+                        mixBlendMode: "multiply",
+                      }}
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  {previewStreakOn && (
+                    <>
+                      <span
+                        className="vintage-live-overlay"
+                        style={{
+                          background: previewStreakLayers.radialCss,
+                          mixBlendMode: "screen",
+                          opacity: 0.72,
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="vintage-live-overlay"
+                        style={{
+                          background: previewStreakLayers.streakCss,
+                          mixBlendMode: "screen",
+                          opacity: 0.28,
+                        }}
+                        aria-hidden="true"
+                      />
+                    </>
+                  )}
+
+                  {activeShelfPreset.grainOpacity > 0 && (
+                    <span
+                      className="vintage-live-overlay vintage-live-grain"
+                      style={{ opacity: activeShelfPreset.grainOpacity }}
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  {previewDateOn && (
+                    <span className="shelf-preview-date" aria-hidden="true">
+                      &apos;26 12 09
+                    </span>
+                  )}
+
+                  <span className="shelf-preview-caption">
+                    {activeShelfInfo.name} ✦ live preview
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ================= FEATURES SECTION ================= */}
         <section className="scrapbook-section" id="features">
           <div className="doodle-accent doodle-star-features doodle-desktop-only">
@@ -343,9 +613,9 @@ export default function Landing({ onEnter, onStart }: LandingProps) {
             transition={{ duration: 0.5 }}
           >
             <span className="section-eyebrow">✦ SCRAPBOOK HIGHLIGHTS ✦</span>
-            <h2 className="section-title">Everything to Craft Cute Memories</h2>
+            <h2 className="section-title">Everything Inside the Booth</h2>
             <p className="section-subtitle">
-              Designed with vintage warmth, playful scrapbook details, and zero fluff.
+              Designed with vintage warmth, tactile analog details, and zero fluff.
             </p>
           </motion.div>
 
